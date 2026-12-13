@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="es"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="manifest" href="manifest.json"><meta name="theme-color" content="#06090d"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Clima 360"><link rel="apple-touch-icon" href="icon-192.png">
 <title>Entorno 360 · exposición a fenómenos atmosféricos</title>
 <style>
 :root{--p:rgba(14,20,27,.82);--t:#eaf0f5;--a:#4f93e0;--b:rgba(255,255,255,.2);--d:#d9534f}
@@ -36,7 +37,7 @@ body.pro .msg{font-size:clamp(18px,3vw,38px);width:21vw}
 #live .chip{position:absolute;top:10px;left:12px;padding:6px 12px;border-radius:14px;background:rgba(10,14,20,.75);font-size:14px}
 #live .st2{position:absolute;bottom:12px;left:12px;padding:6px 12px;border-radius:14px;background:rgba(10,14,20,.75);font-size:13px}
 #live .sp2{position:absolute;bottom:12px;right:12px;padding:6px 8px;border-radius:12px;background:rgba(10,14,20,.75);font-size:11px;text-align:center}
-#sum{display:grid;gap:6px;margin-top:4px}#sum .rw{display:grid;grid-template-columns:90px repeat(8,1fr);gap:4px;align-items:center;font-size:13px}
+#sum{display:grid;gap:6px;margin-top:4px}#sum .rw{display:grid;grid-template-columns:repeat(8,1fr);gap:4px;align-items:center;font-size:13px}
 #sum .c{padding:8px 0;text-align:center;border-radius:6px;background:#3a4350;color:#c8d0da;font-weight:600}#sum .c.ok{background:#2e7d4f;color:#fff}#sum .c.cur{background:#e0b020;color:#1b1500}
 #tim{padding:8px 12px;font-variant-numeric:tabular-nums}
 .msg{font-family:"Allura Fb","Segoe Script","Brush Script MT",cursive;font-weight:400!important;letter-spacing:.02em;line-height:1.25;position:fixed;top:36%;transform:translate(-50%,-50%);width:min(520px,46vw);text-align:center;font-size:clamp(38px,6.2vw,66px);font-weight:600;color:#fff;text-shadow:0 2px 12px #000,0 0 3px #000;pointer-events:none;opacity:0;transition:opacity 1.2s}
@@ -83,7 +84,7 @@ tr.ur{cursor:pointer}tr.ur:hover{background:rgba(255,255,255,.08)}
 <h2>Nivel de entrenamiento</h2><div class="lv" id="t-levels"></div><p id="t-info" class="small"></p></div>
 <p id="m-link" class="small" style="text-align:center"></p><div class="startrow"><button id="b-start" class="pri">Iniciar sesión</button></div>
 <details id="m-advw"><summary>Parámetros meteorológicos</summary><div id="m-adv" style="display:grid;gap:8px;margin-top:8px"></div></details>
-<div class="r"><button id="b-uw">🖥 Abrir ventana del usuario</button><button id="b-link">📱 Conectar móvil</button><button id="b-logs">📋 Sesiones registradas</button></div>
+<div class="r"><button id="b-link">📱 Conectar móvil</button><button id="b-logs">📋 Sesiones registradas</button></div>
 <div class="r"><button id="b-menu-back">← Volver</button><button id="b-menu-exit" class="dan">Salir</button></div>
 </div></div>
 
@@ -96,7 +97,7 @@ tr.ur{cursor:pointer}tr.ur:hover{background:rgba(255,255,255,.08)}
 
 <div id="top" hidden>
 <button id="h-back">← Volver</button><span class="sp"></span><div id="tim" class="p">0:00</div><button id="h-mute">🔊 Silenciar</button><button id="h-calm" class="pri">☀ Calma</button><button id="h-exit" class="dan">Salir</button></div>
-<div id="live" hidden><div class="chip">👁 Vista del paciente · binocular</div><div class="st2" id="lv-st"></div><div class="sp2">Movimiento de cabeza (60 s)<br><canvas id="spk" width="220" height="48"></canvas></div></div>
+<div id="live" hidden><div class="chip">👁 Vista del paciente · binocular</div><div class="st2" id="lv-st"></div></div>
 <div id="hud" hidden><div id="panel" class="p"></div></div>
 <div id="msgL" class="msg"></div><div id="msgR" class="msg"></div>
 <div id="uw"><div class="p" style="padding:24px;text-align:center;max-width:380px"><h1>Ventana del usuario</h1><p class="small" style="margin:8px 0 14px">Colócate las gafas y pulsa «Listo». La sesión empezará cuando el profesional lo indique.</p><p id="uw-st" class="small" style="margin:0 0 10px"></p><div id="uw-cd" style="margin:0 0 12px;display:flex;gap:8px;justify-content:center"><input id="uw-code" inputmode="numeric" maxlength="8" placeholder="Código del profesional" style="width:160px"><button id="uw-cn">Conectar</button></div><button id="uw-go" class="pri" style="padding:14px 30px">Listo</button> <button class="vrb" hidden style="padding:14px 18px">🥽 Entrar en VR (casco de PC)</button></div></div>
@@ -2587,7 +2588,7 @@ if(inScene&&mus.volume<.01&&!mus.paused)mus.pause();else if(!inScene&&mus.paused
 if(AC){const a=AC.currentTime;for(let i=0;i<5;i++)ag[i]&&ag[i].gain.setTargetAtTime(rowAt(ST.lv,k=>NAT[k][i])*ambMul,a,.25)}
 }
 /* ====== Mirada ====== */
-let proView=false,tq=new T.Quaternion(),prevQ=null,prevT=0,lastLook=0,spkAng=0,spkT=0,SPK=[],uArmed=false;
+let proView=false,tq=new T.Quaternion(),lastLook=0,uArmed=false;
 let yaw=1.26,pitch=0,gyroOn=false,gy=null,a0=null,stereo=false,ml=false;
 const zee=new T.Vector3(0,0,1),q0=new T.Quaternion(),q1=new T.Quaternion(-Math.sqrt(.5),0,0,Math.sqrt(.5)),eu=new T.Euler(),qg=new T.Quaternion(),qy=new T.Quaternion(),up=new T.Vector3(0,1,0);
 addEventListener("deviceorientation",e=>{if(e.alpha==null)return;gy=e;if(a0==null)a0=e.alpha});
@@ -2636,8 +2637,7 @@ function onmsg(m){
 if(USER_WIN){if(m.t==="st"){ST.sc=m.sc;ST.lvT=m.lvT;ST.ov=m.ov;ST.vol=m.vol;if(m.mute!==undefined)muted=m.mute;if(m.live&&!userLive){clearTimeout(mt);$("msgL").classList.remove("on");$("msgR").classList.remove("on");vrText("")}userLive=!!m.live;applyVol();ST.dist=Math.abs(m.lvT-ST.lv)}else if(m.t==="msg")showMsg(m.x)}
 else{if(m.t==="hi"){uwSeen=performance.now();uArmed=!!m.a;if(!localMute){localMute=true;applyVol()}send(snapshot());updLink()}
 else if(m.t==="look"&&m.q){const q=m.q,now=performance.now();tq.set(q[0],q[1],q[2],q[3]);lastLook=now;
-if(prevQ){const dt=(now-prevT)/1000,ang=2*Math.acos(Math.min(1,Math.abs(prevQ.dot(tq))))*57.2958;if(dt>0&&dt<1){spkAng+=ang;spkT+=dt;if(sess&&!sess.paused){sess.hd.tot+=ang;sess.hd.n+=dt}}}
-else prevQ=new T.Quaternion();prevQ.copy(tq);prevT=now}}}
+}}}
 if(bc)bc.onmessage=e=>onmsg(e.data);
 /* ====== Enlace PC–móvil (WebRTC, emparejamiento con PeerJS) ====== */
 const linked=()=>conns.some(c=>c.open);
@@ -2670,12 +2670,11 @@ $("u-go").onclick=()=>{const v=$("u-code").value.replace(/\D/g,"");if(v.length>=
 let sess=null,saved=false,hud=false;
 const fmt=s=>Math.floor(s/60)+":"+String(Math.floor(s%60)).padStart(2,"0");
 let sumKey="";
-function renderSum(){const u=sess&&sess.tr?sess.tr.user:null,cur=Math.round(ST.lvT)-1,k=[u,ST.sc,cur,u?load().length:0].join();if(k===sumKey)return;sumKey=k;
-const row=(n,si)=>{const d=u&&si>=0?trainDone(u,n):new Set();let h=`<div class="rw"><span>${n}</span>`;for(let i=0;i<8;i++){const c=si===ST.sc&&i===cur?"cur":d.has(i)?"ok":"";h+=`<span class="c ${c}">${i}</span>`}return h+"</div>"};
-$("sum").innerHTML=SCENES.map((s,i)=>row(s.name,i)).join("")+row("Próximamente",-1)}
+function renderSum(){const u=sess&&sess.tr?sess.tr.user:null,k=[u,ST.sc,sess&&sess.tr?sess.tr.lv:-1,u?load().length:0].join();if(k===sumKey)return;sumKey=k;
+const d=u?trainDone(u,SCENES[ST.sc].name):new Set();let h='<div class="rw">';for(let i=0;i<8;i++){const c=sess&&sess.tr&&i===sess.tr.lv?"cur":d.has(i)?"ok":"";h+=`<span class="c ${c}">${i}</span>`}$("sum").innerHTML=h+"</div>"}
 function liveUI(){if(!proView)return;$("lv-st").textContent=performance.now()-lastLook<2500?"Paciente conectado · mirada en directo":(linked()?"Paciente conectado, sin datos de mirada todavía":"Sin paciente conectado (arrastra para mirar)");
-const c=$("spk"),g=c.getContext("2d");g.clearRect(0,0,220,48);g.strokeStyle="#7fb6ff";g.lineWidth=1.5;g.beginPath();const m=Math.max(60,...SPK);SPK.forEach((v,i)=>{const x=i/119*220,y=46-v/m*44;i?g.lineTo(x,y):g.moveTo(x,y)});g.stroke()}
-function tick(dt){acc+=dt;if(acc<.25)return;const d=acc;acc=0;if(!USER_WIN){syncUI(true);if(proView){renderSum();if(spkT>=.5){SPK.push(spkAng/spkT);if(SPK.length>120)SPK.shift();spkAng=spkT=0}liveUI()}}
+}
+function tick(dt){acc+=dt;if(acc<.25)return;const d=acc;acc=0;if(!USER_WIN){syncUI(true);if(proView){renderSum();liveUI()}}
 if(USER_WIN){send({t:"hi",a:armed});if(!gyroOn&&0){}auto+=d;if(auto>.2){auto=0;}return}
 if(localMute&&performance.now()-uwSeen>4000){localMute=false;applyVol()}
 if(sess){if(!sess.paused)sess.s+=d;sess.max=Math.max(sess.max,ST.lvT);if(sess.tr){trPhase();if(!sess.rec&&sess.s>=600){sess.rec=1;saved=true;finishTrain(sess.tr)}}$("tim").textContent=fmt(sess.s);
@@ -2685,7 +2684,7 @@ const load=()=>{try{return JSON.parse(localStorage.getItem(KEY)||"[]")}catch(e){
 function modal(html,btns){return new Promise(res=>{const m=$("modal");m.innerHTML=`<div class="p">${html}<div class="r" id="mb"></div></div>`;m.hidden=false;
 btns.forEach(([t,v,c])=>{const b=document.createElement("button");b.textContent=t;if(c)b.className=c;b.onclick=()=>{const i=m.querySelector("input");const val=i?i.value:null;m.hidden=true;m.innerHTML="";res(v===true?val:v)};m.querySelector("#mb").append(b)});
 const i=m.querySelector("input");if(i)i.focus()})}
-function pushRec(code,x){const a=load();a.push(Object.assign({id:Date.now(),date:new Date().toISOString(),code,scene:SCENES[ST.sc].name,max:Math.round(sess.max*10)/10,final:Math.round(ST.lvT*10)/10,dur:Math.round(sess.s),hm:sess.hd&&sess.hd.n>5?Math.round(sess.hd.tot/sess.hd.n*10)/10:null},x));store(a)}
+function pushRec(code,x){const a=load();a.push(Object.assign({id:Date.now(),date:new Date().toISOString(),code,scene:SCENES[ST.sc].name,max:Math.round(sess.max*10)/10,final:Math.round(ST.lvT*10)/10,dur:Math.round(sess.s)},x));store(a)}
 /* Entrenamiento: [nivel de antes (1..8), segundos] ; los niveles se muestran 0..7 */
 const TR=[[[1,600]],[[1,60],[2,540]],[[1,30],[2,30],[3,540]],[[1,20],[2,20],[3,20],[4,540]],[[1,15],[2,15],[3,15],[4,15],[5,540]],[[1,15],[2,15],[3,15],[4,15],[5,15],[6,525]],[[1,10],[2,10],[3,10],[4,10],[5,10],[6,10],[7,540]],[[1,10],[2,10],[3,10],[4,10],[5,10],[6,10],[7,10],[8,530]]];
 const trainDone=(u,sn)=>{const d=new Set();load().forEach(r=>{if(r.mode==="train"&&r.code===u&&(!sn||r.scene===sn)&&r.dur>=600&&!r.rep&&r.adv!==false)d.add(r.tl)});return d};
@@ -2707,13 +2706,13 @@ $("lg-n").textContent=us.length?us.length+" usuario(s)":"No hay registros.";
 tb.querySelectorAll("tr").forEach(tr=>tr.onclick=()=>{LG.user=decodeURIComponent(tr.dataset.c);LG.dir=-1;renderLogs()})}
 else{const u=LG.user;$("lg-h").textContent="Historial de sesiones realizadas";$("lg-bc").textContent="Usuario: "+u.replace(/[<>&]/g,"")+" › Historial de sesiones realizadas (ordenadas por fecha)";f.hidden=true;
 const a=all.filter(r=>r.code===u).sort((x,y)=>(x.id-y.id)*LG.dir);
-th.innerHTML=`<tr><th id="th-d">Fecha ${LG.dir<0?"▼":"▲"}</th><th>Escena</th><th>Tiempo</th><th>Mov. cabeza</th><th>Malestar</th><th>Estado</th><th></th></tr>`;
+th.innerHTML=`<tr><th id="th-d">Fecha ${LG.dir<0?"▼":"▲"}</th><th>Escena</th><th>Tiempo</th><th>Malestar</th><th>Estado</th><th></th></tr>`;
 $("th-d").onclick=()=>{LG.dir=-LG.dir;renderLogs()};
-tb.innerHTML=a.map(r=>`<tr><td>${new Date(r.date).toLocaleString("es-ES",{dateStyle:"short",timeStyle:"short"})}</td><td>${r.scene}${r.mode==="train"?" · Entrenamiento nivel "+r.tl+(r.rep?" (repetición)":r.adv===false?" (no superado)":""):r.mode==="free"?" · Sesión libre":""}</td><td>${fmt(r.dur)}</td><td>${r.hm==null?"—":r.hm+" °/s"}</td><td>${r.dis==null?"—":r.dis+"/10"}</td><td><span class="tag ${r.dur>=GOAL?"ok":"pen"}">${r.dur>=GOAL?"Logrado":"Pendiente"}</span></td><td><button class="dan" data-id="${r.id}" aria-label="Eliminar">🗑</button></td></tr>`).join("");
+tb.innerHTML=a.map(r=>`<tr><td>${new Date(r.date).toLocaleString("es-ES",{dateStyle:"short",timeStyle:"short"})}</td><td>${r.scene}${r.mode==="train"?" · Entrenamiento nivel "+r.tl+(r.rep?" (repetición)":r.adv===false?" (no superado)":""):r.mode==="free"?" · Sesión libre":""}</td><td>${fmt(r.dur)}</td><td>${r.dis==null?"—":r.dis+"/10"}</td><td><span class="tag ${r.dur>=GOAL?"ok":"pen"}">${r.dur>=GOAL?"Logrado":"Pendiente"}</span></td><td><button class="dan" data-id="${r.id}" aria-label="Eliminar">🗑</button></td></tr>`).join("");
 $("lg-n").textContent=a.length?a.length+" sesión(es). «Logrado» = 10 minutos completados.":"Sin sesiones.";
 tb.querySelectorAll("button").forEach(b=>b.onclick=async()=>{if(await modal("<h2>¿Quieres eliminar este registro?</h2>",[["Sí","y","dan"],["No","n"]])==="y"){store(load().filter(r=>String(r.id)!==b.dataset.id));if(!load().some(r=>r.code===u))LG.user=null;renderLogs()}})}}
 $("lg-f").oninput=renderLogs;
-$("lg-csv").onclick=()=>{const a=load(),csv="fecha,codigo,escena,modo,nivel_entrenamiento,repeticion,mov_cabeza_grados_s,malestar_0_10,superado,duracion_s,estado\n"+a.map(r=>[r.date,'"'+r.code.replace(/"/g,'""')+'"',r.scene,r.mode||"",r.tl??"",r.rep?"si":"",r.hm??"",r.dis??"",r.mode==="train"&&!r.rep?(r.adv===false?"no":"si"):"",r.dur,r.dur>=GOAL?"Logrado":"Pendiente"].join(",")).join("\n");
+$("lg-csv").onclick=()=>{const a=load(),csv="fecha,codigo,escena,modo,nivel_entrenamiento,repeticion,malestar_0_10,superado,duracion_s,estado\n"+a.map(r=>[r.date,'"'+r.code.replace(/"/g,'""')+'"',r.scene,r.mode||"",r.tl??"",r.rep?"si":"",r.dis??"",r.mode==="train"&&!r.rep?(r.adv===false?"no":"si"):"",r.dur,r.dur>=GOAL?"Logrado":"Pendiente"].join(",")).join("\n");
 const l=document.createElement("a");l.href=URL.createObjectURL(new Blob([csv],{type:"text/csv"}));l.download="sesiones.csv";l.click()};
 /* ====== Navegación ====== */
 const SCR=["intro","role","usr","login","menu","logs"];
@@ -2745,7 +2744,6 @@ const askExit=()=>modal("<h2>¿Qué quieres hacer?</h2>",[["Volver a la pantalla
 function doExit(r){setLevel(1);go("intro");if(r==="quit"){try{mus.pause();AC&&AC.suspend()}catch(e){}$("bye").hidden=false;$("fab").hidden=true;try{window.close()}catch(e){}}}
 $("b-menu-exit").onclick=async()=>{const r=await askExit();if(r)doExit(r)};$("bye-b").onclick=()=>location.reload();
 $("b-logs").onclick=()=>go("logs");$("b-logs-back").onclick=()=>{if(LG.user){LG.user=null;renderLogs()}else go("menu")};
-$("b-uw").onclick=()=>{window.open(location.href.split("#")[0]+"#u","clima360_usuario","popup,width=960,height=540")};
 function setLevel(l){ST.ov={rain:null,wind:null,bolt:null,fog:null};ST.lvT=l;ST.dist=Math.abs(l-ST.lv);ST.spd=0;syncUI();send(snapshot())}
 function setScene(i){ST.sc=i;send(snapshot());syncUI()}
 const LVB=[];function levelButtons(el){el.innerHTML="";LV.forEach((l,i)=>{const b=document.createElement("button");b.innerHTML=`${i}<small>${l.n}</small>`;b.onclick=()=>setLevel(i+1);b.dataset.l=i+1;el.append(b)})}
@@ -2771,15 +2769,15 @@ $("panel").innerHTML=`<p id="x-tr" class="small" hidden></p><p id="x-link" class
 <details id="x-slw"><summary>Parámetros meteorológicos</summary><div id="x-sl" style="display:grid;gap:6px;margin-top:8px"></div></details>
 <label class="sl">Volumen<input type="range" id="x-vol" min="0" max="1" step=".01"><output id="x-volo"></output></label>
 <div class="r"><button id="x-save" class="pri">💾 Guardar registro</button><button id="x-linkb">📱 Conectar móvil</button></div>
-<h2>Resumen de escenas</h2><div id="sum"></div><p class="small">Verde = completada (entrenamiento del usuario) · Amarillo = actual · Gris = sin trabajar.</p>`;
+<div id="x-sumw"><h2>Resumen de escenas</h2><div id="sum"></div><p class="small">Verde = completada · Amarillo = en curso · Gris = todavía no realizada.</p></div>`;
 sceneButtons($("x-sc"));levelButtons($("x-lv"));sliders($("x-sl"),"x-");
 $("x-vol").value=ST.vol;$("x-vol").oninput=e=>{ST.vol=+e.target.value;$("x-volo").textContent=Math.round(ST.vol*100)+"%";applyVol();send(snapshot())};$("x-volo").textContent=Math.round(ST.vol*100)+"%";
 $("x-save").onclick=saveRecord;$("x-linkb").onclick=linkDialog;
 $("b-start").onclick=async()=>{let tr=null;
 if(MODE==="train"){const u=canonUser($("t-user").value);if(!u){await modal("<p>Escribe el nombre de un usuario (nuevo o ya existente) para empezar el entrenamiento.</p>",[["Aceptar",1,"pri"]]);return}
 const dn=trainDone(u,SCENES[ST.sc].name),rep=dn.has(TL);if(!rep&&TL>0&&!dn.has(TL-1)&&await modal("<h2>¿Empezar con este nivel de entrenamiento?</h2>",[["Sí","y","pri"],["No","n"]])!=="y")return;tr={user:u,lv:TL,plan:TR[TL],ph:-1,rep}}
-if(matchMedia("(pointer:coarse)").matches&&!gyroOn)gyroToggle();await initAudio();sess={s:0,max:ST.lvT,m5:0,m10:0,tr,paused:false,rec:false,hd:{tot:0,n:0}};SPK=[];saved=false;$("tim").textContent="0:00";
-$("x-tr").hidden=!tr;$("x-sc").hidden=$("x-lv").hidden=$("x-slw").hidden=$("x-h1").hidden=$("x-h2").hidden=!!tr;$("h-calm").textContent="☀ Calma";
+if(matchMedia("(pointer:coarse)").matches&&!gyroOn)gyroToggle();await initAudio();sess={s:0,max:ST.lvT,m5:0,m10:0,tr,paused:false,rec:false };saved=false;$("tim").textContent="0:00";
+$("x-tr").hidden=!tr;$("x-sumw").hidden=!tr;$("x-sc").hidden=$("x-lv").hidden=$("x-slw").hidden=$("x-h1").hidden=$("x-h2").hidden=!!tr;$("h-calm").textContent="☀ Calma";
 if(tr)trPhase();enterHud();syncUI()};
 async function finishTrain(tr){const ex={mode:"train",tl:tr.lv,dur:600,rep:!!tr.rep};
 const v=await modal("<h2>¿Cuánto malestar ha sentido durante este nivel?</h2><p class=\"small\">0 = ninguno · 10 = el máximo imaginable. Pregunta al usuario y marca su respuesta.</p>",[...Array.from({length:11},(_,i)=>[String(i),i]),["Omitir",null,"linkb"]]);
@@ -2819,7 +2817,13 @@ if(gp){const ax=gp.axes,dz=v=>Math.abs(v)>.15?v:0,b=i=>gp.buttons[i]&&gp.buttons
 dy-=dz(ax[2]||0)*sp*1.5;dp-=dz(ax[3]||0)*sp*1.5;if(!USER_WIN){ed(12,()=>step(1));ed(13,()=>step(-1));ed(1,()=>setLevel(1))}if(!USER_WIN&&!proView)ed(3,()=>setStereo(!stereo))}
 yaw+=dy;pitch=cl(pitch+dp,-1.4,1.4)}
 /* ====== Arranque ====== */
-$("uw-go").onclick=()=>{armed=true;initAudio();$("uw").style.display="none";if(matchMedia("(pointer:coarse)").matches)gyroToggle();setStereo(true);send({t:"hi",a:true});setInterval(()=>{if(!userLive)showMsg("Esperando al profesional…")},9500);showMsg("Esperando al profesional…")};
+let wl=null,nsVid=null;
+async function wakeOn(){try{if(navigator.wakeLock){wl=await navigator.wakeLock.request("screen");wl.addEventListener("release",()=>{wl=null})}}catch(e){wl=null}
+if(!wl){try{if(!nsVid){nsVid=document.createElement("video");nsVid.setAttribute("playsinline","");nsVid.muted=true;nsVid.loop=true;nsVid.style.cssText="position:fixed;left:0;top:0;width:2px;height:2px;opacity:.02;pointer-events:none";nsVid.src="data:video/mp4;base64,AAAAIGZ0eXBpc29tAAACAGlzb21pc28yYXZjMW1wNDEAAAOvbW9vdgAAAGxtdmhkAAAAAAAAAAAAAAAAAAAD6AAAB9AAAQAAAQAAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgAAAtl0cmFrAAAAXHRraGQAAAADAAAAAAAAAAAAAAABAAAAAAAAB9AAAAAAAAAAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAABAAAAAABAAAAAQAAAAAAAkZWR0cwAAABxlbHN0AAAAAAAAAAEAAAfQAAAQAAABAAAAAAJRbWRpYQAAACBtZGhkAAAAAAAAAAAAAAAAAAAoAAAAUABVxAAAAAAALWhkbHIAAAAAAAAAAHZpZGUAAAAAAAAAAAAAAABWaWRlb0hhbmRsZXIAAAAB/G1pbmYAAAAUdm1oZAAAAAEAAAAAAAAAAAAAACRkaW5mAAAAHGRyZWYAAAAAAAAAAQAAAAx1cmwgAAAAAQAAAbxzdGJsAAAAvHN0c2QAAAAAAAAAAQAAAKxhdmMxAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAAAABAAEABIAAAASAAAAAAAAAABFUxhdmM2MC4zMS4xMDIgbGlieDI2NAAAAAAAAAAAAAAAGP//AAAAMmF2Y0MBZAAK/+EAF2dkAAqs2V7ARAAAAwAEAAADACg8SJZYAQAEaO+8sP34+AAAAAAQcGFzcAAAAAEAAAABAAAAFGJ0cnQAAAAAAAANBAAADQQAAAAYc3R0cwAAAAAAAAABAAAACgAACAAAAAAUc3RzcwAAAAAAAAABAAAAAQAAAGBjdHRzAAAAAAAAAAoAAAABAAAQAAAAAAEAACgAAAAAAQAAEAAAAAABAAAAAAAAAAEAAAgAAAAAAQAAKAAAAAABAAAQAAAAAAEAAAAAAAAAAQAACAAAAAABAAAQAAAAABxzdHNjAAAAAAAAAAEAAAABAAAACgAAAAEAAAA8c3RzegAAAAAAAAAAAAAACgAAAtEAAAAMAAAADAAAAAwAAAAMAAAADQAAAA4AAAAMAAAADAAAAA0AAAAUc3RjbwAAAAAAAAABAAAD3wAAAGJ1ZHRhAAAAWm1ldGEAAAAAAAAAIWhkbHIAAAAAAAAAAG1kaXJhcHBsAAAAAAAAAAAAAAAALWlsc3QAAAAlqXRvbwAAAB1kYXRhAAAAAQAAAABMYXZmNjAuMTYuMTAwAAAACGZyZWUAAANJbWRhdAAAArcGBf//s9xF6b3m2Ui3lizYINkj7u94MjY0IC0gY29yZSAxNjQgcjMxMDggMzFlMTlmOSAtIEguMjY0L01QRUctNCBBVkMgY29kZWMgLSBDb3B5bGVmdCAyMDAzLTIwMjMgLSBodHRwOi8vd3d3LnZpZGVvbGFuLm9yZy94MjY0Lmh0bWwgLSBvcHRpb25zOiBjYWJhYz0xIHJlZj0xIGRlYmxvY2s9MTowOjAgYW5hbHlzZT0weDM6MHgzIG1lPWhleCBzdWJtZT0yIHBzeT0xIHBzeV9yZD0xLjAwOjAuMDAgbWl4ZWRfcmVmPTAgbWVfcmFuZ2U9MTYgY2hyb21hX21lPTEgdHJlbGxpcz0wIDh4OGRjdD0xIGNxbT0wIGRlYWR6b25lPTIxLDExIGZhc3RfcHNraXA9MSBjaHJvbWFfcXBfb2Zmc2V0PTAgdGhyZWFkcz0xIGxvb2thaGVhZF90aHJlYWRzPTEgc2xpY2VkX3RocmVhZHM9MCBucj0wIGRlY2ltYXRlPTEgaW50ZXJsYWNlZD0wIGJsdXJheV9jb21wYXQ9MCBzdGl0Y2hhYmxlPTEgY29uc3RyYWluZWRfaW50cmE9MCBiZnJhbWVzPTMgYl9weXJhbWlkPTIgYl9hZGFwdD0xIGJfYmlhcz0wIGRpcmVjdD0xIHdlaWdodGI9MSBvcGVuX2dvcD0wIHdlaWdodHA9MSBrZXlpbnQ9MjUwIGtleWludF9taW49NSBzY2VuZWN1dD00MCBpbnRyYV9yZWZyZXNoPTAgcmNfbG9va2FoZWFkPTEwIHJjPWNyZiBtYnRyZWU9MSBjcmY9MjMuMCBxY29tcD0wLjYwIHFwbWluPTAgcXBtYXg9NjkgcXBzdGVwPTQgaXBfcmF0aW89MS40MCBhcT0xOjEuMDAAgAAAABJliIQAFv/m/wXg/ziWFtAv/4EAAAAIQZokGIK//uAAAAAIQZ5CQgn/q4EAAAAIAZ5hRBL/s4AAAAAIAZ5jRBL/s4EAAAAJQZpoNExBP/7hAAAACkGehkURLBP/q4EAAAAIAZ6lRBL/s4EAAAAIAZ6nRBL/s4AAAAAJQZqpNExBL/7g";document.body.appendChild(nsVid)}await nsVid.play()}catch(e){}}}
+function fsAgain(){if(USER_WIN&&armed&&!document.fullscreenElement&&document.documentElement.requestFullscreen)document.documentElement.requestFullscreen().catch(()=>{})}
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&USER_WIN&&armed){wakeOn();fsAgain()}});
+["pointerdown","touchend"].forEach(e=>addEventListener(e,()=>{if(USER_WIN&&armed){fsAgain();if(!wl&&(!nsVid||nsVid.paused))wakeOn()}}));
+$("uw-go").onclick=()=>{wakeOn();armed=true;initAudio();$("uw").style.display="none";if(matchMedia("(pointer:coarse)").matches)gyroToggle();setStereo(true);send({t:"hi",a:true});setInterval(()=>{if(!userLive)showMsg("Esperando al profesional…")},9500);showMsg("Esperando al profesional…")};
 if(USER_WIN){document.getElementById("scr-intro").hidden=true}
 keepTex(0,0,0);buildMenu();resize();
 window.__dbg={Y:(y,p)=>{yaw=y;pitch=p},S:()=>sess,aim:()=>{yaw=Math.atan2(-U.bd.value.x,-U.bd.value.z);pitch=.45},ST,P,setLevel,go,enterHud,strike,freeze:(on)=>{frozen=on;if(on){flash=1;pulses=[];bm.forEach((m,i)=>m.uniforms.op.value=BO[i]);bolt.visible=true}}};
