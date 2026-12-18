@@ -2430,7 +2430,14 @@ const rowAt=(lv,f)=>{const a=Math.floor(lv)-1,b=Math.min(7,a+1),t=lv-Math.floor(
 const base=k=>rowAt(ST.lv,i=>LV[i][k]);
 const P=()=>({rain:ST.ov.rain??base("rain"),wind:ST.ov.wind??base("wind"),bolt:ST.ov.bolt??base("bolt"),fog:ST.ov.fog??base("fog"),spl:base("spl")*(ST.ov.rain!=null?cl(ST.ov.rain/Math.max(.01,base("rain")||1),0,1.5):1)});
 /* ====== Renderer ====== */
-const renderer=new T.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(innerWidth,innerHeight);renderer.xr.enabled=true;
+const MOB=/Android|iPhone|iPad|iPod|Mobi/i.test(navigator.userAgent)||(navigator.maxTouchPoints>1&&Math.min(screen.width,screen.height)<900);
+const renderer=new T.WebGLRenderer({antialias:!MOB,powerPreference:"high-performance"});
+const QS=[1,.8,.65,.5];let QL=0;try{QL=Math.min(3,Math.max(0,+localStorage.getItem("clima360_ql"+(MOB?"m":"d"))||0))}catch(e){}
+function setQL(l,save){QL=l;renderer.setPixelRatio((MOB?1:Math.min(devicePixelRatio,2))*QS[l]);renderer.setSize(innerWidth,innerHeight);if(save)try{localStorage.setItem("clima360_ql"+(MOB?"m":"d"),l)}catch(e){}}
+setQL(QL);
+let fN=0,fT=0,lowC=0,okC=0,qHold=3;function qAuto(raw){if(raw>.25){fN=0;fT=0;return}fN++;fT+=raw;if(fT<1.5)return;const fps=fN/fT;fN=0;fT=0;if(qHold>0){qHold--;return}
+if(fps<42){okC=0;if(++lowC>=2&&QL<3){lowC=0;setQL(QL+1,true);qHold=2}}else{lowC=0}}
+renderer.xr.enabled=true;
 document.body.prepend(renderer.domElement);
 const scene=new T.Scene(),camera=new T.PerspectiveCamera(70,innerWidth/innerHeight,.1,700),rig=new T.Group();rig.position.y=1.6;rig.add(camera);scene.add(rig);
 const TXC={};function getTex(s,i){const k=s+"_"+i;if(!TXC[k]){const t=new T.TextureLoader().load("data:image/jpeg;base64,"+SCENES[s].imgs[i]);t.minFilter=T.LinearFilter;t.generateMipmaps=false;TXC[k]=t}return TXC[k]}
@@ -2523,7 +2530,7 @@ for(let i=0;i<N;i++){const f=i/N,l=f<LY[0].n?0:f<LY[0].n+LY[1].n?1:2;rl[i]=l;con
 const ra=new T.BufferAttribute(rv,3),rca=new T.BufferAttribute(rc,3);ra.setUsage(T.DynamicDrawUsage);rca.setUsage(T.DynamicDrawUsage);rg.setAttribute("position",ra);rg.setAttribute("color",rca);
 const rm=new T.LineSegments(rg,new T.LineBasicMaterial({vertexColors:true,transparent:true,opacity:1,fog:false,depthWrite:false,blending:T.AdditiveBlending}));rm.frustumCulled=false;rm.renderOrder=1;scene.add(rm);
 function drops(dt,p){const sh=cl(p.rain,0,1.3)/1.3;rg.setDrawRange(0,0);if(sh<.01)return;
-const thr=(10/17)*1.05*Math.min(sh,.77)+.46*cl((p.rain-1)/.25,0,1);const sp=15+13*Math.min(1,p.rain),w=p.wind*.6,lit=.6+.4*(1-U.g.value*.5);let o=0;
+const thr=((10/17)*1.05*Math.min(sh,.77)+.46*cl((p.rain-1)/.25,0,1))*[1,1,.82,.66][QL];const sp=15+13*Math.min(1,p.rain),w=p.wind*.6,lit=.6+.4*(1-U.g.value*.5);let o=0;
 for(let i=0;i<N;i++){const Y=LY[rl[i]];if(((i*2654435761)%1000)/1000>thr)continue;
 let x=rp[i*3]+w*sp*rs[i]*dt,y=rp[i*3+1]-sp*rs[i]*dt;const z=rp[i*3+2]+w*.25*sp*rs[i]*dt*.3;
 if(y<-1.6){y+=Y.h+1.6;x=(R()-.5)*Y.box*2}if(x>Y.box)x-=Y.box*2;rp[i*3]=x;rp[i*3+1]=y;
@@ -2577,7 +2584,7 @@ function upd(dt){
 const d=ST.lvT-ST.lv;if(Math.abs(d)>1e-4){const spd=Math.max(.55,Math.abs(ST.dist||0)/5,ST.spd>3?ST.spd:0);ST.lv+=Math.sign(d)*Math.min(Math.abs(d),spd*dt)}else ST.lv=ST.lvT;
 U.Dp.value=dtex(ST.sc);const lvi=cl(ST.lv,1,8),fi=Math.min(7,Math.floor(lvi)),ci=Math.min(7,Math.ceil(Math.min(7,lvi)));keepTex(ST.sc,fi-1,Math.max(0,ci-1));const T7=i=>getTex(ST.sc,i);
 U.A.value=T7(fi-1);U.B.value=T7(Math.max(0,ci-1));U.mx.value=lvi>=7?0:lvi-fi;if(lvi>=7){U.A.value=T7(6);U.B.value=T7(6)}
-iw+=((hud||userGo?0:1)-iw)*Math.min(1,dt*1.6);U.iw.value=iw;GU.amt.value;const p=P();fogShells.forEach(m=>m.visible=p.fog>.03);U.rain.value=cl(p.rain);U.g.value=cl((ST.lv-1)/6);U.dk.value=0;U.fg.value=cl(p.fog,0,1.3);U.wet.value=cl((p.rain-.08)/.47);U.sway.value=ST.lv>=3?.0007*cl(p.wind-.12,0,1.4)*cl(ST.lv-2.2,0,1)*lerp(.35,1,cl(ST.lv-6,0,1)):0;U.t.value+=dt;flashUpd(dt);U.fl.value=flash;
+iw+=((hud||userGo?0:1)-iw)*Math.min(1,dt*1.6);U.iw.value=iw;GU.amt.value;const p=P();fogShells.forEach((m,i)=>m.visible=p.fog>.03&&(QL<2||i%2==1));U.rain.value=cl(p.rain);U.g.value=cl((ST.lv-1)/6);U.dk.value=0;U.fg.value=cl(p.fog,0,1.3);U.wet.value=cl((p.rain-.08)/.47);U.sway.value=ST.lv>=3?.0007*cl(p.wind-.12,0,1.4)*cl(ST.lv-2.2,0,1)*lerp(.35,1,cl(ST.lv-6,0,1)):0;U.t.value+=dt;flashUpd(dt);U.fl.value=flash;
 GU.t.value+=dt;GU.amt.value=cl(p.spl,0,1.3);GU.pud.value=cl(p.spl*.9,0,1);GU.fl.value=flash;
 const gl=cl(1-ST.lv/9);GU.sc.value.set(.5*gl+.2,.55*gl+.22,.6*gl+.26);
 drops(dt,p);
@@ -2607,7 +2614,7 @@ if(stereo&&!renderer.xr.isPresenting){camera.updateMatrixWorld();sc.update(camer
 renderer.setViewport(0,0,hw,v2.y);renderer.setScissor(0,0,hw,v2.y);renderer.render(scene,sc.cameraL);renderer.setViewport(hw,0,hw,v2.y);renderer.setScissor(hw,0,hw,v2.y);renderer.render(scene,sc.cameraR);renderer.setScissorTest(false)}else renderer.render(scene,camera)}
 function resize(){renderer.setSize(innerWidth,innerHeight);camera.aspect=proView?(innerWidth-Math.floor(innerWidth/2))/innerHeight:innerWidth/innerHeight;camera.updateProjectionMatrix();layoutMsg()}addEventListener("resize",resize);
 const clock=new T.Clock();let acc=0,auto=0;
-renderer.setAnimationLoop(()=>{const dt=Math.min(.1,clock.getDelta());upd(dt);input(dt);if(!renderer.xr.isPresenting){if(proView&&performance.now()-lastLook<2500)camera.quaternion.slerp(tq,Math.min(1,dt*14));else look()}
+renderer.setAnimationLoop(()=>{const rawdt=clock.getDelta(),dt=Math.min(.1,rawdt);if(!renderer.xr.isPresenting&&!document.hidden)qAuto(rawdt);upd(dt);input(dt);if(!renderer.xr.isPresenting){if(proView&&performance.now()-lastLook<2500)camera.quaternion.slerp(tq,Math.min(1,dt*14));else look()}
 if(USER_WIN){userGo=armed&&userLive;if(armed){lk+=dt;if(lk>.05){lk=0;const q=camera.quaternion;send({t:"look",q:[+q.x.toFixed(4),+q.y.toFixed(4),+q.z.toFixed(4),+q.w.toFixed(4)]})}}}
 draw();tick(dt)});
 /* ====== Mensajes en pantalla del usuario ====== */
