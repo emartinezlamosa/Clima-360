@@ -29,11 +29,11 @@ input[type=range]{width:100%;accent-color:var(--a);padding:0;background:none;bor
 #top{position:fixed;top:calc(8px + env(safe-area-inset-top,0px));left:8px;right:8px;display:flex;gap:6px;align-items:center;pointer-events:none}
 #top>*{pointer-events:auto}#top .sp{flex:1}
 #panel{margin:0 auto 8px;width:min(680px,calc(100% - 16px));padding:10px;display:grid;gap:8px;max-height:52vh;overflow:auto}
-body.pro #top{left:0;top:0;right:auto;width:50vw;padding:10px;background:#0c1118;flex-wrap:wrap;border-bottom:1px solid #243246;box-sizing:border-box;z-index:6}
-body.pro #hud{left:0;right:auto;width:50vw;top:60px;background:#0c1118;overflow:auto;z-index:6}
+body.pro #top{left:0;top:0;right:auto;width:33.3334vw;padding:10px;background:#0c1118;flex-wrap:wrap;border-bottom:1px solid #243246;box-sizing:border-box;z-index:6}
+body.pro #hud{left:0;right:auto;width:33.3334vw;top:60px;background:#0c1118;overflow:auto;z-index:6}
 body.pro #panel{margin:0;width:auto;max-height:none;overflow:visible;background:none;border:0;box-shadow:none;backdrop-filter:none;padding:12px}
-body.pro .msg{font-size:clamp(18px,3vw,38px);width:21vw}
-#live{position:fixed;left:50vw;right:0;top:0;bottom:0;pointer-events:none;z-index:5;border-left:2px solid #243246}
+body.pro .msg{font-size:clamp(18px,3vw,38px);width:28vw}
+#live{position:fixed;left:33.3334vw;right:0;top:0;bottom:0;pointer-events:none;z-index:5;border-left:2px solid #243246}
 #live .chip{position:absolute;top:10px;left:12px;padding:6px 12px;border-radius:14px;background:rgba(10,14,20,.75);font-size:14px}
 #live .st2{position:absolute;bottom:12px;left:12px;padding:6px 12px;border-radius:14px;background:rgba(10,14,20,.75);font-size:13px}
 #live .sp2{position:absolute;bottom:12px;right:12px;padding:6px 8px;border-radius:12px;background:rgba(10,14,20,.75);font-size:11px;text-align:center}
@@ -2486,8 +2486,8 @@ if(rv>.01){vec4 rw=texture2D(Rv,vUv);float m=rw.b;if(m>.004){vec2 fd=normalize((
 float ph0=fract(t*.35),ph1=fract(t*.35+.5),wg=abs(ph0*2.-1.);float s0=dot(px,fd)-ph0*9.,s1=dot(px,fd)-ph1*9.+5.3,rr=dot(px,pr);
 float nA=mix(n3(vec3(s0*.3,rr*1.5,0.)),n3(vec3(s1*.3,rr*1.5,1.7)),wg),nB=mix(n3(vec3(s0*.9,rr*4.,3.)),n3(vec3(s1*.9,rr*4.,4.4)),wg);float nn=nA*.6+nB*.4;
 float wm=m*smoothstep(0.,.3,.45+1.0*nn-.4);float am=rv*clamp(wm*1.5,0.,1.);
-vec3 wc=mix(c*.45,sk2*.8,.4);float gl=pow(clamp(nn*2.1-.85,0.,1.),2.);wc+=vec3(.8,.9,1.)*gl*(.5+fl*3.);wc+=vec3(.5,.62,.8)*fl*.3;
-c=mix(c,wc,am*.88);}}
+vec3 wc=mix(c*.35,sk2*.9,.45);float gl=pow(clamp(nn*2.1-.85,0.,1.),2.);wc+=vec3(.8,.9,1.)*gl*(.5+fl*3.);wc+=vec3(.5,.62,.8)*fl*.3;
+c=mix(c,wc,am*.92);}}
 vec3 nd=normalize(p);float ca=dot(nd,bd);float dirw=.3+.7*smoothstep(-.3,1.,ca);float lit=fl*dirw;
 float lm=dot(c,vec3(.3,.59,.11));float tm=1.-dp.g;vec2 uo=vec2(0.,2.5/644.);
 float rim=tm*(texture2D(Dp,vUv+uo).g+.6*texture2D(Dp,vUv+uo*2.5).g);vec3 lc=vec3(.78,.88,1.15);
@@ -2622,12 +2622,12 @@ try{if(typeof DeviceOrientationEvent!=="undefined"&&typeof DeviceOrientationEven
 gyroOn=true;gy=null;a0=null;b&&b.classList.add("on");
 setTimeout(()=>{if(gyroOn&&!gy){gyroOn=false;b&&b.classList.remove("on");note("Este navegador no envía datos del giroscopio. Si abriste la página dentro de otra app o de un visor, ábrela directamente en Chrome o Safari, o usa el archivo descargado.")}},2000)}
 const sc=new T.StereoCamera(),v2=new T.Vector2();sc.aspect=.5;
-function draw(){if(proView){const W=innerWidth,H=innerHeight,x0=Math.floor(W/2),hw=(W-x0)/2;camera.updateMatrixWorld();sc.aspect=PSINGLE?1:.5;sc.update(camera);renderer.setScissorTest(true);
+function draw(){if(proView){const W=innerWidth,H=innerHeight,x0=Math.floor(W/3),hw=(W-x0)/2;camera.updateMatrixWorld();sc.aspect=PSINGLE?1:.5;sc.update(camera);renderer.setScissorTest(true);
 if(PSINGLE){renderer.setViewport(x0,0,W-x0,H);renderer.setScissor(x0,0,W-x0,H);renderer.render(scene,sc.cameraR);renderer.setScissorTest(false);return}
 renderer.setViewport(x0,0,hw,H);renderer.setScissor(x0,0,hw,H);renderer.render(scene,sc.cameraL);renderer.setViewport(x0+hw,0,hw,H);renderer.setScissor(x0+hw,0,hw,H);renderer.render(scene,sc.cameraR);renderer.setScissorTest(false);return}
 if(stereo&&!renderer.xr.isPresenting){camera.updateMatrixWorld();sc.update(camera);renderer.getSize(v2);const hw=v2.x/2;renderer.setScissorTest(true);
 renderer.setViewport(0,0,hw,v2.y);renderer.setScissor(0,0,hw,v2.y);renderer.render(scene,sc.cameraL);renderer.setViewport(hw,0,hw,v2.y);renderer.setScissor(hw,0,hw,v2.y);renderer.render(scene,sc.cameraR);renderer.setScissorTest(false)}else renderer.render(scene,camera)}
-function resize(){renderer.setSize(innerWidth,innerHeight);camera.aspect=proView?(innerWidth-Math.floor(innerWidth/2))/innerHeight:innerWidth/innerHeight;camera.updateProjectionMatrix();layoutMsg()}addEventListener("resize",resize);
+function resize(){renderer.setSize(innerWidth,innerHeight);camera.aspect=proView?(innerWidth-Math.floor(innerWidth/3))/innerHeight:innerWidth/innerHeight;camera.updateProjectionMatrix();layoutMsg()}addEventListener("resize",resize);
 const clock=new T.Clock();let acc=0,auto=0;
 renderer.setAnimationLoop(()=>{const rawdt=clock.getDelta(),dt=Math.min(.1,rawdt);if(!renderer.xr.isPresenting&&!document.hidden)qAuto(rawdt);upd(dt);input(dt);if(!renderer.xr.isPresenting){if(proView&&performance.now()-lastLook<2500)camera.quaternion.slerp(tq,Math.min(1,dt*14));else look()}
 if(USER_WIN){userGo=armed&&userLive;if(armed){lk+=dt;if(lk>.05){lk=0;const q=camera.quaternion;send({t:"look",q:[+q.x.toFixed(4),+q.y.toFixed(4),+q.z.toFixed(4),+q.w.toFixed(4)]})}}}
@@ -2647,7 +2647,7 @@ rig.rotation.y=yaw;rig.position.y=0;vrM.visible=true;document.querySelectorAll("
 ses.addEventListener("end",()=>{xrS=null;rig.rotation.y=0;rig.position.y=1.6;vrM.visible=false;document.querySelectorAll(".vrb").forEach(b=>b.textContent="🥽 Entrar en VR (casco de PC)")})}
 catch(e){note("No se pudo iniciar el modo VR: "+(e&&e.message||e))}}
 if(navigator.xr&&navigator.xr.isSessionSupported)navigator.xr.isSessionSupported("immersive-vr").then(ok=>{if(ok)document.querySelectorAll(".vrb").forEach(b=>{b.hidden=false;b.onclick=vrToggle})}).catch(()=>{});
-function layoutMsg(){const L=$("msgL"),Rr=$("msgR");if(proView&&PSINGLE){L.style.left="75%";Rr.hidden=true}else if(proView){L.style.left="62.5%";Rr.style.left="87.5%";Rr.hidden=false}else if(stereo){L.style.left="25%";Rr.style.left="75%";Rr.hidden=false}else{L.style.left="50%";Rr.hidden=true}}
+function layoutMsg(){const L=$("msgL"),Rr=$("msgR");if(proView&&PSINGLE){L.style.left="66.667%";Rr.hidden=true}else if(proView){L.style.left="50%";Rr.style.left="83.333%";Rr.hidden=false}else if(stereo){L.style.left="25%";Rr.style.left="75%";Rr.hidden=false}else{L.style.left="50%";Rr.hidden=true}}
 let mt;function showMsg(txt){layoutMsg();vrText(txt);$("msgL").textContent=$("msgR").textContent=txt;$("msgL").classList.add("on");$("msgR").classList.add("on");clearTimeout(mt);mt=setTimeout(()=>{$("msgL").classList.remove("on");$("msgR").classList.remove("on");vrText("")},9000)}
 const M5="Lo estás haciendo bien, ya vas por la mitad.",M10="Has completado el tiempo de exposición de hoy. ¡Enhorabuena!";
 /* ====== Comunicación con la ventana del usuario ====== */
