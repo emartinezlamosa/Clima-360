@@ -2584,61 +2584,50 @@ function musicStart(){if(musOn||(USER_WIN&&!mg))return;const p=mus.play();if(p&&
 const b64=s=>{const b=atob(s),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u.buffer};
 
 /* ---- personas 3D (escena ciudad): figuras ancladas al suelo de la foto, con profundidad y clima ---- */
-const PPL={g:null,mat:null,state:"none",t:0,wait:3,dir:1,key:"",P0:null,wl:null,wa:null,sg:null,ocl:null};
-const PPL_C=[-5.09996336e-05,3.23187245e-01,5.55002880e+02],PPL_X0=2357,PPL_X1=4045,
+const PPL={g:null,mats:[],state:"none",s:0,d:0,ph:0,wait:3,dir:1,key:"",fr:null,nb:0,nf:0,bones:null,sk:null,ocl:null,tab:null,len:0};
+const PPL_C=[-5.09996336e-05,3.23187245e-01,5.55002880e+02],PPL_X0=2560,PPL_X1=3800,PPL_SC=1.13,
 /* postes/senales delante o junto a la acera: [x,fila base] sobre la imagen 4096x2048, ancho en px, alto en m */
 PPL_OCC=[[2395,1058,9,5],[2640,1082,9,4],[3155,1070,11,8],[4015,1068,9,6]];
 function pplDist(py){return 1.6/Math.tan((py-1024)/2048*Math.PI)}
-function pplBuild(d,tx,sc){const g=new T.BufferGeometry(),pa=new T.Float32BufferAttribute(d.p.slice(),3);pa.setUsage(T.DynamicDrawUsage);g.setAttribute("position",pa);g.setAttribute("uv",new T.Float32BufferAttribute(d.uv,2));g.setIndex(d.i);
-const P=Float32Array.from(d.p),n=P.length/3,ss=(a,b,x)=>{const t=cl((x-a)/(b-a));return t*t*(3-2*t)};
-const wl=new Float32Array(n),wa=new Float32Array(n),sg=new Int8Array(n);
-for(let i=0;i<n;i++)sg[i]=P[3*i]>=0?1:-1;
-const HY0=.86,SY0=1.34,mzf=(f)=>{let s=0,c=0;for(let i=0;i<n;i++)if(f(i)){s+=P[3*i+2];c++}return c?s/c:0},sz0=mzf(i=>Math.abs(P[3*i+1]-SY0)<.05&&Math.abs(P[3*i])<.2);
-const SH={},HD={};for(const q of [-1,1]){let sx=0,sy=0,sz=0,c=0;for(let i=0;i<n;i++){const x=P[3*i],y=P[3*i+1];if(sg[i]===q&&Math.abs(x)>.26&&y<.82&&y>.6){sx+=x;sy+=y;sz+=P[3*i+2];c++}}HD[q]=[sx/c,sy/c,sz/c];SH[q]=[q*.22,SY0,sz0]}
-for(let i=0;i<n;i++){const x=P[3*i],y=P[3*i+1],z=P[3*i+2],q=sg[i],S=SH[q],H=HD[q];
-const vx=H[0]-S[0],vy=H[1]-S[1],vz=H[2]-S[2],L2=vx*vx+vy*vy+vz*vz,px=x-S[0],py=y-S[1],pz=z-S[2];
-let u=(px*vx+py*vy+pz*vz)/L2;const uc=cl(u,0,1.15),dx=px-vx*uc,dy=py-vy*uc,dz=pz-vz*uc,d=Math.sqrt(dx*dx+dy*dy+dz*dz);
-const A=(1-ss(.055,.09,d))*ss(-.05,.32,u);wa[i]=A;
-wl[i]=(1-A)*(1-ss(.80,.92,y))}
-/* pivotes y angulo de reposo de la pose original */
-const HY=.86,mz=(f)=>{let s=0,c=0;for(let i=0;i<n;i++)if(f(i)){s+=P[3*i+2];c++}return c?s/c:0},my=(f)=>{let s=0,c=0;for(let i=0;i<n;i++)if(f(i)){s+=P[3*i+1];c++}return c?s/c:0};
-const hz=mz(i=>Math.abs(P[3*i+1]-HY)<.03&&Math.abs(P[3*i])<.12),SY=1.34,sz=mz(i=>Math.abs(P[3*i+1]-SY)<.05&&Math.abs(P[3*i])<.2);
-const L={hy:HY,hz,sy:SY,sz,s0:{},a0:{}};
-for(const q of [-1,1]){const f=i=>sg[i]===q&&P[3*i+1]<.1&&wl[i]>.9,fy=my(f),fz=mz(f);L.s0[q]=Math.atan2(fz-hz,HY-fy);
-const h=i=>sg[i]===q&&wa[i]>.9&&P[3*i+1]<.8,hy=my(h),hzz=mz(h);L.a0[q]=Math.atan2(hzz-sz,SY-hy)}
-PPL.L=L;PPL.P0=P;PPL.wl=wl;PPL.wa=wa;PPL.sg=sg;PPL.pa=pa;
-PPL.mat=new T.MeshBasicMaterial({map:tx,transparent:true,opacity:0,side:T.DoubleSide,fog:false,depthWrite:true});
-const m=new T.Mesh(g,PPL.mat);m.renderOrder=-1.6;m.frustumCulled=false;m.visible=false;scene.add(m);PPL.g=m;
-/* oclusores invisibles (solo profundidad) */
+function pplXY(s){const px=PPL_X0+(PPL_X1-PPL_X0)*s,py=PPL_C[0]*px*px+PPL_C[1]*px+PPL_C[2],ph=2*Math.PI*px/4096,dh=pplDist(py);return [dh*Math.cos(ph),dh*Math.sin(ph)]}
+/* tabla de longitud de arco para que la velocidad sea constante en metros */
+function pplTable(){const N=240,t=[0];let p=pplXY(0);for(let i=1;i<=N;i++){const q=pplXY(i/N);t.push(t[i-1]+Math.hypot(q[0]-p[0],q[1]-p[1]));p=q}PPL.tab=t;PPL.len=t[N]}
+function pplS(d){const t=PPL.tab,N=t.length-1;if(d<=0)return 0;if(d>=PPL.len)return 1;let lo=0,hi=N;while(hi-lo>1){const m=(lo+hi)>>1;if(t[m]<=d)lo=m;else hi=m}return (lo+(d-t[lo])/(t[hi]-t[lo]))/N}
+function pplPos(s){return pplXY(PPL.dir>0?s:1-s)}
+function pplLoad(sc){PPL.state="loading";PPL.key=sc.id;const D=sc.dir+"personas/";
+Promise.all([fetch(D+"mx.json").then(r=>r.json()),fetch(D+"mx.bin").then(r=>r.arrayBuffer()),new Promise((ok,no)=>new T.TextureLoader().load(D+"mx_cuerpo.jpg",ok,undefined,no)),new Promise((ok,no)=>new T.TextureLoader().load(D+"mx_pelo.png",ok,undefined,no))]).then(([J,B,tb,th])=>{
+const bones=[],inv=[];for(let i=0;i<J.nb;i++){const b=new T.Bone();b.matrixAutoUpdate=false;bones.push(b);inv.push(new T.Matrix4())}
+const sk=new T.Skeleton(bones,inv),g=new T.Group();let o=0;
+const mb=new T.MeshBasicMaterial({skinning:true,map:tb,transparent:true,opacity:0,side:T.DoubleSide,fog:false}),mh=new T.MeshBasicMaterial({skinning:true,map:th,transparent:true,opacity:0,alphaTest:.4,side:T.DoubleSide,fog:false,depthWrite:true});PPL.mats=[mb,mh];
+for(const q of J.groups){const nv=q.nv,ni=q.ni,ge=new T.BufferGeometry();
+ge.setAttribute("position",new T.BufferAttribute(new Float32Array(B,o,nv*3),3));o+=nv*12;
+ge.setAttribute("uv",new T.BufferAttribute(new Float32Array(B,o,nv*2),2));o+=nv*8;
+ge.setAttribute("skinIndex",new T.BufferAttribute(new Uint8Array(B,o,nv*4),4));o+=nv*4;
+ge.setAttribute("skinWeight",new T.BufferAttribute(new Uint8Array(B,o,nv*4),4,true));o+=nv*4;
+ge.setIndex(new T.BufferAttribute(new Uint16Array(B,o,ni),1));o+=(ni*2+3)&~3;
+const me=new T.SkinnedMesh(ge,q.mat===1?mh:mb);me.frustumCulled=false;me.renderOrder=-1.6;me.bindMode="detached";me.bind(sk,new T.Matrix4());g.add(me)}
+PPL.fr=new Float32Array(B,o,J.nf*J.nb*16);PPL.nb=J.nb;PPL.nf=J.nf;PPL.bones=bones;PPL.sk=sk;
+g.visible=false;scene.add(g);PPL.g=g;pplTable();
 const og=new T.Group(),om=new T.MeshBasicMaterial({colorWrite:false,depthWrite:true});
 for(const [px,py,w,h] of PPL_OCC){const dd=pplDist(py),r=Math.max(.05,w/4096*Math.PI*dd),ph=2*Math.PI*px/4096;
 const c=new T.Mesh(new T.CylinderGeometry(r,r,h,8),om);c.position.set(dd*Math.cos(ph),h/2,dd*Math.sin(ph));c.renderOrder=-1.7;c.frustumCulled=false;og.add(c)}
-og.visible=false;scene.add(og);PPL.ocl=og}
-function pplLoad(sc){PPL.state="loading";PPL.key=sc.id;Promise.all([fetch(sc.dir+"personas/casual12.json").then(r=>r.json()),new Promise((ok,no)=>new T.TextureLoader().load(sc.dir+"personas/casual12.jpg",ok,undefined,no))]).then(([d,tx])=>{pplBuild(d,tx,sc);PPL.state="ready"}).catch(e=>{console.warn(e);PPL.state="fail"})}
-function pplPos(s){const px=PPL.dir>0?PPL_X0+(PPL_X1-PPL_X0)*s:PPL_X1-(PPL_X1-PPL_X0)*s,py=PPL_C[0]*px*px+PPL_C[1]*px+PPL_C[2],ph=2*Math.PI*px/4096,dh=pplDist(py);return [dh*Math.cos(ph),dh*Math.sin(ph)]}
-/* marcha: piernas y brazos oscilan alrededor de cadera y hombro respecto a la pose original */
-function pplPose(ph,AM,KA){const L=PPL.L,P=PPL.P0,pa=PPL.pa,A=pa.array,n=P.length/3,wl=PPL.wl,wa=PPL.wa,sg=PPL.sg;
-const dl={},da={};for(const q of [-1,1]){const sl=AM*Math.sin(ph+(q>0?0:Math.PI));dl[q]=-(sl-L.s0[q]);da[q]=-(-KA*sl-L.a0[q])}
-const cs={},sn={},ca={},sa={};for(const q of [-1,1]){cs[q]=Math.cos(dl[q]);sn[q]=Math.sin(dl[q]);ca[q]=Math.cos(da[q]);sa[q]=Math.sin(da[q])}
-for(let i=0;i<n;i++){const x=P[3*i],y=P[3*i+1],z=P[3*i+2],q=sg[i];let ny=y,nz=z;
-const a=wa[i],l=wl[i];
-if(a>0){const dy=y-L.sy,dz=z-L.sz,yy=L.sy+dy*ca[q]-dz*sa[q],zz=L.sz+dy*sa[q]+dz*ca[q];ny+=a*(yy-y);nz+=a*(zz-z)}
-if(l>0){const dy=y-L.hy,dz=z-L.hz,yy=L.hy+dy*cs[q]-dz*sn[q],zz=L.hz+dy*sn[q]+dz*cs[q];ny+=l*(yy-y);nz+=l*(zz-z)}
-A[3*i]=x;A[3*i+1]=ny;A[3*i+2]=nz}
-pa.needsUpdate=true}
+og.visible=false;scene.add(og);PPL.ocl=og;PPL.state="ready"}).catch(e=>{console.warn(e);PPL.state="fail"})}
+/* animacion: matrices de piel precalculadas por fotograma (interpolacion lineal) */
+function pplPose(ph){const nf=PPL.nf,nb=PPL.nb,F=PPL.fr,x=((ph%1)+1)%1*nf,i=Math.floor(x)%nf,j=(i+1)%nf,t=x-Math.floor(x),e=PPL.bones;
+for(let k=0;k<nb;k++){const a=(i*nb+k)*16,b=(j*nb+k)*16,m=e[k].matrixWorld.elements;for(let n=0;n<16;n++)m[n]=F[a+n]+(F[b+n]-F[a+n])*t}}
 function updatePeople(dt){const sc=SCENES[ST.sc];if(!sc||sc.id!=="ciudad"||Math.round(ST.lv-1)>=6){if(PPL.g){PPL.g.visible=false;PPL.ocl.visible=false}return}
 if(PPL.state==="none")pplLoad(sc);if(PPL.state!=="ready")return;
-/* niveles 0-2 caminar, 3 caminar con prisa, 4-5 correr */
-const lv=Math.round(ST.lv-1),md=lv<=2?0:lv===3?1:2,WALK=[44,30,17][md],OM=[5.65,7.2,9.6][md],AM=[.46,.6,.85][md],KA=[.38,.5,.75][md],BOB=[.025,.04,.07][md],LEAN=[0,.06,.17][md],m=PPL.g;
-if(PPL.wait>0){PPL.wait-=dt;m.visible=false;PPL.ocl.visible=false;if(PPL.wait<=0){PPL.s=0;PPL.dir=-PPL.dir}return}
-PPL.s=(PPL.s||0)+dt/WALK;PPL.ph=(PPL.ph||0)+dt*OM;const s=PPL.s;
-if(s>=1){PPL.wait=6+R()*8;m.visible=false;PPL.ocl.visible=false;return}
-const a=pplPos(s),b=pplPos(Math.min(1,s+.01)),ph=PPL.ph;m.visible=true;PPL.ocl.visible=true;
-pplPose(ph,AM,KA);m.scale.setScalar(1.25);
-m.position.set(a[0]+rig.position.x,Math.abs(Math.sin(ph))*BOB,a[1]+rig.position.z);PPL.ocl.position.set(rig.position.x,0,rig.position.z);
+/* niveles 0-2 caminar, 3 caminar con prisa, 4-5 correr: velocidad (m/s) y ritmo de la animacion */
+const lv=Math.round(ST.lv-1),md=lv<=2?0:lv===3?1:2,V=[1.5,2.1,3.4][md]*PPL_SC,RATE=[1,1.4,2.1][md],BOB=[0,0,.03][md],LEAN=[0,.07,.2][md],m=PPL.g;
+if(PPL.wait>0){PPL.wait-=dt;m.visible=false;PPL.ocl.visible=false;if(PPL.wait<=0){PPL.d=0;PPL.dir=-PPL.dir}return}
+PPL.d+=V*dt;PPL.ph+=dt*RATE/1.1667;const s=pplS(PPL.d);PPL.s=s;
+if(PPL.d>=PPL.len){PPL.wait=6+R()*8;m.visible=false;PPL.ocl.visible=false;return}
+const a=pplPos(s),b=pplPos(Math.min(1,pplS(PPL.d+.3)));m.visible=true;PPL.ocl.visible=true;
+pplPose(PPL.ph);m.scale.setScalar(PPL_SC);
+m.position.set(a[0]+rig.position.x,Math.abs(Math.sin(PPL.ph*Math.PI*2))*BOB,a[1]+rig.position.z);PPL.ocl.position.set(rig.position.x,0,rig.position.z);
 m.rotation.order="YXZ";m.rotation.y=Math.atan2(b[0]-a[0],b[1]-a[1])+(window.PPL_FLIP||0);m.rotation.x=LEAN;
-const f=Math.min(1,s/.05,(1-s)/.05);PPL.mat.opacity=f;
-const t=cl((ST.lv-1)/6);const k=1-.55*t;PPL.mat.color.setRGB(k*(1-.08*t),k*(1-.02*t),k*(1+.06*t))}
+const f=Math.min(1,s/.05,(1-s)/.05);for(const q of PPL.mats)q.opacity=f;
+const t=cl((ST.lv-1)/6),k=1-.5*t;for(const q of PPL.mats)q.color.setRGB(k*(1-.08*t),k*(1-.02*t),k*(1+.06*t))}
 
 /* ---- jugadores 3D (escena estadio): malla Soccer Player (N. Nascimento y R. Borges), pesos de piel y carrera procedurales ---- */
 const JUG={state:"none",def:null,geo:null,list:[],tex:{},dir:""};
