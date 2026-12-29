@@ -2653,7 +2653,7 @@ PPL.ocl.visible=any;PPL.ocl.position.set(rig.position.x,0,rig.position.z)}
 
 /* ---- jugadores 3D (escena estadio): futbolista de Mixamo calentando/entrenando; varios aspectos (equipacion, piel, pelo) ---- */
 const JUG={state:"none",geos:null,tex:null,an:null,list:[],dir:""};
-const JG_EX=[0,1,2,3,4],JG_JOG=5,JG_SX=-29,JG_GAP=2.6,JG_TR=30;
+const JG_EX=[0,1,2,4],JG_JOG=5,JG_SX=-29,JG_GAP=2.6,JG_TR=30;
 /* circuito (rectangulo del campo, 60 x 100 m respecto a la camara) con esquinas redondeadas; s=0 en la zona de entrenamiento, sentido -z */
 const JG_PATH=(()=>{const hx=28.5,hz=48.5,r=5,V=[[-hx,0],[-hx,-hz],[hx,-hz],[hx,hz],[-hx,hz],[-hx,0]],P=[];
 for(let i=0;i<V.length-1;i++){const a=V[i],b=V[i+1],d=Math.hypot(b[0]-a[0],b[1]-a[1]),ux=(b[0]-a[0])/d,uz=(b[1]-a[1])/d;
