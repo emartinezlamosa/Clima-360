@@ -2585,9 +2585,9 @@ const b64=s=>{const b=atob(s),u=new Uint8Array(b.length);for(let i=0;i<b.length;
 
 /* ---- personas 3D (escena ciudad): figuras ancladas al suelo de la foto, con profundidad y clima ---- */
 const PPL={g:null,mats:[],state:"none",s:0,d:0,ph:0,wait:3,dir:1,key:"",fr:null,nb:0,nf:0,bones:null,sk:null,ocl:null,tab:null,len:0};
-const PPL_C=[-5.09996336e-05,3.23187245e-01,5.55002880e+02],PPL_X0=2560,PPL_X1=3800,PPL_SC=1.13,
+const PPL_C=[-5.09996336e-05,3.23187245e-01,5.58002880e+02],PPL_X0=2385,PPL_X1=4023,PPL_SC=1.4125,
 /* postes/senales delante o junto a la acera: [x,fila base] sobre la imagen 4096x2048, ancho en px, alto en m */
-PPL_OCC=[[2395,1058,9,5],[2640,1082,9,4],[3155,1070,11,8],[4015,1068,9,6]];
+PPL_OCC=[[2391,1041,999,9],[2461,1038,1019,9],[2643,1061,1008,9],[3152,1075,1008,11],[3888,1040,1007,9],[4015,1038,999,9]];
 function pplDist(py){return 1.6/Math.tan((py-1024)/2048*Math.PI)}
 function pplXY(s){const px=PPL_X0+(PPL_X1-PPL_X0)*s,py=PPL_C[0]*px*px+PPL_C[1]*px+PPL_C[2],ph=2*Math.PI*px/4096,dh=pplDist(py);return [dh*Math.cos(ph),dh*Math.sin(ph)]}
 /* tabla de longitud de arco para que la velocidad sea constante en metros */
@@ -2606,24 +2606,24 @@ ge.setAttribute("skinIndex",new T.BufferAttribute(new Uint8Array(B,o,nv*4),4));o
 ge.setAttribute("skinWeight",new T.BufferAttribute(new Uint8Array(B,o,nv*4),4,true));o+=nv*4;
 ge.setIndex(new T.BufferAttribute(new Uint16Array(B,o,ni),1));o+=(ni*2+3)&~3;
 const me=new T.SkinnedMesh(ge,q.mat===1?mh:mb);me.frustumCulled=false;me.renderOrder=-1.6;me.bindMode="detached";me.bind(sk,new T.Matrix4());g.add(me)}
-PPL.fr=new Float32Array(B,o,J.nf*J.nb*16);PPL.nb=J.nb;PPL.nf=J.nf;PPL.bones=bones;PPL.sk=sk;
+PPL.an=J.anims.map(q=>({nf:q.nf,speed:q.speed,fr:new Float32Array(B,q.off,q.nf*J.nb*16)}));PPL.nb=J.nb;PPL.bones=bones;PPL.sk=sk;
 g.visible=false;scene.add(g);PPL.g=g;pplTable();
 const og=new T.Group(),om=new T.MeshBasicMaterial({colorWrite:false,depthWrite:true});
-for(const [px,py,w,h] of PPL_OCC){const dd=pplDist(py),r=Math.max(.05,w/4096*Math.PI*dd),ph=2*Math.PI*px/4096;
+for(const [px,py,pt,w] of PPL_OCC){const dd=pplDist(py),r=Math.max(.05,w/4096*Math.PI*dd),ph=2*Math.PI*px/4096,h=Math.max(1.5,dd*(Math.tan((py-1024)/2048*Math.PI)-Math.tan((pt-1024)/2048*Math.PI)));
 const c=new T.Mesh(new T.CylinderGeometry(r,r,h,8),om);c.position.set(dd*Math.cos(ph),h/2,dd*Math.sin(ph));c.renderOrder=-1.7;c.frustumCulled=false;og.add(c)}
 og.visible=false;scene.add(og);PPL.ocl=og;PPL.state="ready"}).catch(e=>{console.warn(e);PPL.state="fail"})}
 /* animacion: matrices de piel precalculadas por fotograma (interpolacion lineal) */
-function pplPose(ph){const nf=PPL.nf,nb=PPL.nb,F=PPL.fr,x=((ph%1)+1)%1*nf,i=Math.floor(x)%nf,j=(i+1)%nf,t=x-Math.floor(x),e=PPL.bones;
+function pplPose(ph,ai){const A=PPL.an[ai],nf=A.nf,nb=PPL.nb,F=A.fr,x=((ph%1)+1)%1*nf,i=Math.floor(x)%nf,j=(i+1)%nf,t=x-Math.floor(x),e=PPL.bones;
 for(let k=0;k<nb;k++){const a=(i*nb+k)*16,b=(j*nb+k)*16,m=e[k].matrixWorld.elements;for(let n=0;n<16;n++)m[n]=F[a+n]+(F[b+n]-F[a+n])*t}}
 function updatePeople(dt){const sc=SCENES[ST.sc];if(!sc||sc.id!=="ciudad"||Math.round(ST.lv-1)>=6){if(PPL.g){PPL.g.visible=false;PPL.ocl.visible=false}return}
 if(PPL.state==="none")pplLoad(sc);if(PPL.state!=="ready")return;
 /* niveles 0-2 caminar, 3 caminar con prisa, 4-5 correr: velocidad (m/s) y ritmo de la animacion */
-const lv=Math.round(ST.lv-1),md=lv<=2?0:lv===3?1:2,V=[1.5,2.1,3.4][md]*PPL_SC,RATE=[1,1.4,2.1][md],BOB=[0,0,.03][md],LEAN=[0,.07,.2][md],m=PPL.g;
+const lv=Math.round(ST.lv-1),AI=lv<=3?0:lv===4?1:2,RATE=lv===3?1.3:1,AN=PPL.an[AI],V=AN.speed*RATE*PPL_SC,BOB=0,LEAN=0,m=PPL.g;
 if(PPL.wait>0){PPL.wait-=dt;m.visible=false;PPL.ocl.visible=false;if(PPL.wait<=0){PPL.d=0;PPL.dir=-PPL.dir}return}
-PPL.d+=V*dt;PPL.ph+=dt*RATE/1.1667;const s=pplS(PPL.d);PPL.s=s;
+PPL.d+=V*dt;PPL.ph+=dt*RATE*30/AN.nf;const s=pplS(PPL.d);PPL.s=s;
 if(PPL.d>=PPL.len){PPL.wait=6+R()*8;m.visible=false;PPL.ocl.visible=false;return}
 const a=pplPos(s),b=pplPos(Math.min(1,pplS(PPL.d+.3)));m.visible=true;PPL.ocl.visible=true;
-pplPose(PPL.ph);m.scale.setScalar(PPL_SC);
+pplPose(PPL.ph,AI);m.scale.setScalar(PPL_SC);
 m.position.set(a[0]+rig.position.x,Math.abs(Math.sin(PPL.ph*Math.PI*2))*BOB,a[1]+rig.position.z);PPL.ocl.position.set(rig.position.x,0,rig.position.z);
 m.rotation.order="YXZ";m.rotation.y=Math.atan2(b[0]-a[0],b[1]-a[1])+(window.PPL_FLIP||0);m.rotation.x=LEAN;
 const f=Math.min(1,s/.05,(1-s)/.05);for(const q of PPL.mats)q.opacity=f;
