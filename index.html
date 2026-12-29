@@ -2653,7 +2653,19 @@ PPL.ocl.visible=any;PPL.ocl.position.set(rig.position.x,0,rig.position.z)}
 
 /* ---- jugadores 3D (escena estadio): futbolista de Mixamo calentando/entrenando; varios aspectos (equipacion, piel, pelo) ---- */
 const JUG={state:"none",geos:null,tex:null,an:null,list:[],dir:""};
-const JG_EX=[0,1,2,3,4,5,6,7,8,9],JG_AZ=-2.83,JG_D=16;
+const JG_EX=[0,1,2,3,4],JG_JOG=5,JG_SX=-29,JG_GAP=2.6,JG_TR=30;
+/* circuito (rectangulo del campo, 60 x 100 m respecto a la camara) con esquinas redondeadas; s=0 en la zona de entrenamiento, sentido -z */
+const JG_PATH=(()=>{const hx=28.5,hz=48.5,r=5,V=[[-hx,0],[-hx,-hz],[hx,-hz],[hx,hz],[-hx,hz],[-hx,0]],P=[];
+for(let i=0;i<V.length-1;i++){const a=V[i],b=V[i+1],d=Math.hypot(b[0]-a[0],b[1]-a[1]),ux=(b[0]-a[0])/d,uz=(b[1]-a[1])/d;
+ const n=i<V.length-2?V[i+2]:null,st=i===0?0:r,en=i===V.length-2?d:d-r;
+ for(let q=0;q<=Math.round((en-st)/1);q++){const t=st+(en-st)*q/Math.max(1,Math.round(en-st));P.push([a[0]+ux*t,a[1]+uz*t])}
+ if(n){const c=b,e0=[b[0]-ux*r,b[1]-uz*r],d2=Math.hypot(n[0]-b[0],n[1]-b[1]),vx=(n[0]-b[0])/d2,vz=(n[1]-b[1])/d2,e1=[b[0]+vx*r,b[1]+vz*r];
+  for(let q=1;q<=8;q++){const u=q/8,w=1-u;P.push([w*w*e0[0]+2*w*u*c[0]+u*u*e1[0],w*w*e0[1]+2*w*u*c[1]+u*u*e1[1]])}}}
+const Q=[P[0]];for(let i=1;i<P.length;i++)if(Math.hypot(P[i][0]-Q[Q.length-1][0],P[i][1]-Q[Q.length-1][1])>.3)Q.push(P[i]);
+const c=[0];for(let i=1;i<Q.length;i++)c.push(c[i-1]+Math.hypot(Q[i][0]-Q[i-1][0],Q[i][1]-Q[i-1][1]));
+return{Q,c,L:c[c.length-1]}})();
+function jugPath(s,lane){const{Q,c,L}=JG_PATH;s=((s%L)+L)%L;let i=1;while(i<c.length-1&&c[i]<s)i++;const t=(s-c[i-1])/Math.max(1e-6,c[i]-c[i-1]),a=Q[i-1],b=Q[i],dx=b[0]-a[0],dz=b[1]-a[1],d=Math.hypot(dx,dz)||1;
+return[a[0]+dx*t+(dz/d)*lane,a[1]+dz*t-(dx/d)*lane,dx/d,dz/d]}
 function f16(u){const e=(u>>10)&31,f=u&1023,s=(u&32768)?-1:1;return e===0?s*5.960464477539063e-8*f:s*Math.pow(2,e-15)*(1+f/1024)}
 function jugLoad(sc){JUG.state="loading";JUG.dir=sc.dir+"jugadores/";const D=JUG.dir,tl=n=>new Promise((ok,no)=>new T.TextureLoader().load(D+n,ok,undefined,no));
 Promise.all([fetch(D+"fut.json").then(r=>r.json()),fetch(D+"fut.bin").then(r=>r.arrayBuffer()),Promise.all([0,1,2,3].map(i=>tl("cuerpo"+i+".jpg"))),Promise.all([0,1,2].map(i=>tl("pelo"+i+".png")))]).then(([J,B,tb,th])=>{
@@ -2667,37 +2679,38 @@ ge.setAttribute("position",new T.BufferAttribute(pos,3));ge.setAttribute("uv",ne
 ge.setIndex(new T.BufferAttribute(new Uint16Array(B,o,ni),1));o+=(ni*2+3)&~3;geos.push([ge,q.mat])}
 JUG.an=J.anims.map(q=>{const n=q.nf*320,u=new Uint16Array(B,q.off,n),F=new Float32Array(n);for(let i=0;i<n;i++)F[i]=f16(u[i]);return{n:q.n,nf:q.nf,fps:q.fps,speed:q.speed,loop:q.loop,F}});
 JUG.geos=geos;JUG.tex={tb,th};
-/* 4 jugadores con aspecto distinto: [cuerpo, pelo, altura, anchura] */
-const LK=[[0,0,1,1],[1,1,1.04,.97],[2,2,.97,1.04],[3,0,1.02,1.0]];
+/* 4 jugadores con la misma equipacion y distinta cabeza: [cuerpo(piel/barba), pelo, altura, anchura, calvo] */
+const LK=[[0,0,1,1,0],[1,1,1.03,.97,0],[2,2,.98,1.03,0],[3,0,1.01,1,1]];
 LK.forEach((l,k)=>{const bones=[],inv=[];for(let i=0;i<20;i++){const b=new T.Bone();b.matrixAutoUpdate=false;bones.push(b);inv.push(new T.Matrix4())}
 const sk=new T.Skeleton(bones,inv),grp=new T.Group(),mb=new T.MeshBasicMaterial({skinning:true,map:tb[l[0]],transparent:true,opacity:0,side:T.DoubleSide,fog:false}),mh=new T.MeshBasicMaterial({skinning:true,map:th[l[1]],transparent:true,opacity:0,alphaTest:.4,side:T.DoubleSide,fog:false});
-for(const [ge,mt] of geos){const me=new T.SkinnedMesh(ge,mt===1?mh:mb);me.frustumCulled=false;me.renderOrder=-1.6;me.bindMode="detached";me.bind(sk,new T.Matrix4());grp.add(me)}
+for(const [ge,mt] of geos){const me=new T.SkinnedMesh(ge,mt===1?mh:mb);me.frustumCulled=false;me.renderOrder=-1.6;me.bindMode="detached";me.bind(sk,new T.Matrix4());if(mt===1&&l[4])me.visible=false;grp.add(me)}
 grp.visible=false;grp.scale.set(l[3],l[2],l[3]);scene.add(grp);
-const a=k/4*Math.PI*2+(R()-.5)*.6,r=1.6+R()*1.6,hx=JG_D*Math.cos(JG_AZ)+Math.cos(a)*r,hz=JG_D*Math.sin(JG_AZ)+Math.sin(a)*r;
-JUG.list.push({k,grp,mats:[mb,mh],bones,hx,hz,x:hx,z:hz,yaw:Math.atan2(-hx,-hz),tyaw:0,al:0,ci:0,t:0,pci:-1,pt:0,bl:1,dur:6,sp:0,w:R()*3,buf:new Float32Array(320),buf2:new Float32Array(320)})});
+const hz=-3.9+JG_GAP*k;
+JUG.list.push({k,grp,mats:[mb,mh],bones,hx:JG_SX,hz,x:JG_SX,z:hz,yaw:Math.atan2(-JG_SX,-hz)+(R()-.5)*.6,al:0,ci:0,t:0,pci:-1,pt:0,bl:1,dur:5,mode:"train",s:0,s0:0,v:.97+R()*.06,lane:(k%2?1:-1)*(.4+.5*R()),buf:new Float32Array(320),buf2:new Float32Array(320)})});
+JUG.G={phase:"train",t:0};
 JUG.state="ready"}).catch(e=>{console.warn(e);JUG.state="fail"})}
 function jugSample(A,t,out){const x=A.loop?((t*A.fps/A.nf)%1+1)%1*A.nf:Math.min(t*A.fps,A.nf-1.001),i=Math.floor(x)%A.nf,j=A.loop?(i+1)%A.nf:Math.min(i+1,A.nf-1),f=x-Math.floor(x),F=A.F;
 for(let n=0;n<320;n++){const a=F[i*320+n],b=F[j*320+n];out[n]=a+(b-a)*f}}
-function jugNext(p){const an=JUG.an,dh=Math.hypot(p.x-p.hx,p.z-p.hz),r=R();let ci;
-if(r<.22){ci=dh>2?10:(R()<.5?10:11)}else{do{ci=JG_EX[Math.floor(R()*JG_EX.length)]}while(ci===p.ci&&JG_EX.length>1)}
-p.pci=p.ci;p.pt=p.t;p.ci=ci;p.t=0;p.bl=0;const A=an[ci];
-p.dur=A.speed!==0?2.5+R()*3:(A.loop?5+R()*6:A.nf/A.fps);
-/* orientacion: hacia el grupo; en trote, hacia el punto de partida si se han alejado */
-const toH=Math.atan2(p.hx-p.x,p.hz-p.z);
-if(ci===10)p.tyaw=dh>2?toH:p.yaw+(R()-.5)*2;else if(ci===11)p.tyaw=dh>2?toH+Math.PI:p.yaw+(R()-.5)*2;
-else p.tyaw=Math.atan2(JG_D*Math.cos(JG_AZ)-p.x+(R()-.5)*8,JG_D*Math.sin(JG_AZ)-p.z+(R()-.5)*8)}
+function jugClip(p,ci){p.pci=p.ci;p.pt=p.t;p.ci=ci;p.t=0;p.bl=0}
+function jugEx(p){let ci;do{ci=JG_EX[Math.floor(R()*JG_EX.length)]}while(ci===p.ci);jugClip(p,ci);const A=JUG.an[ci];p.dur=A.loop?5+R()*4:A.nf/A.fps}
+function jugGo(p,tx,tz,dt,sp){const dx=tx-p.x,dz=tz-p.z,d=Math.hypot(dx,dz);let da=Math.atan2(dx,dz)-p.yaw;da=Math.atan2(Math.sin(da),Math.cos(da));p.yaw+=da*Math.min(1,dt*5);
+ if(Math.abs(da)<.9){const st=Math.min(d,sp*dt);p.x+=Math.sin(p.yaw)*st;p.z+=Math.cos(p.yaw)*st}return d}
 function updatePlayers(dt){const sc=SCENES[ST.sc];const on=sc&&sc.id==="estadio";if(!on){JUG.list.forEach(p=>p.grp.visible=false);return}
 if(JUG.state==="none")jugLoad(sc);if(JUG.state!=="ready")return;
-const lv=ST.lv,cnt=lv<3.5?4:lv<4.5?3:lv<5.5?2:0,t=cl((lv-1)/6),kk=1-.55*t;
+const lv=ST.lv,cnt=lv<3.5?4:lv<4.5?3:lv<5.5?2:0,t=cl((lv-1)/6),kk=1-.55*t,an=JUG.an,G=JUG.G,act=JUG.list.filter((p,i)=>i<cnt);
+/* ciclo global: entrenar 30 s -> vuelta al campo trotando -> repetir */
+if(G.phase==="train"){G.t+=dt;if(G.t>=JG_TR){G.phase="lap";for(const p of act){p.mode="go";p.s0=JG_PATH.L-JG_GAP*p.k;jugClip(p,JG_JOG)}}}
+else if(act.length&&act.every(p=>p.mode==="wait")){G.phase="train";G.t=0;for(const p of act){p.mode="train";jugEx(p)}}
 JUG.list.forEach((p,i)=>{const want=i<cnt?1:0;p.al+=Math.max(-dt*.5,Math.min(dt*.5,want-p.al));
 if(p.al<.01){p.grp.visible=false;return}
 for(const mt of p.mats){mt.opacity=p.al;mt.color.setRGB(kk*(1-.08*t),kk*(1-.02*t),kk*(1+.06*t))}
-const an=JUG.an;if(p.w>0){p.w-=dt;if(p.w<=0){p.ci=-1;jugNext(p)}}
-if(p.w<=0&&p.ci>=0){p.t+=dt;p.pt+=dt;p.bl=Math.min(1,p.bl+dt/.35);const A=an[p.ci];
- if(p.t>=p.dur)jugNext(p);
- let da=p.tyaw-p.yaw;da=Math.atan2(Math.sin(da),Math.cos(da));p.yaw+=da*Math.min(1,dt*3);
- if(A.speed!==0){p.x+=Math.sin(p.yaw)*A.speed*dt;p.z+=Math.cos(p.yaw)*A.speed*dt}}
-const A=an[Math.max(0,p.ci)];jugSample(A,p.t,p.buf);let F=p.buf;
+p.t+=dt;p.pt+=dt;p.bl=Math.min(1,p.bl+dt/.35);const sp=an[JG_JOG].speed*p.v;
+if(p.mode==="train"){if(p.t>=p.dur)jugEx(p);if(G.phase==="train"){let da=Math.atan2(-p.hx,-p.hz)-p.yaw;da=Math.atan2(Math.sin(da),Math.cos(da));p.yaw+=da*Math.min(1,dt*2)}}
+else if(p.mode==="go"){const q=jugPath(p.s0,p.lane);if(jugGo(p,q[0],q[1],dt,sp)<.6){p.mode="run";p.s=p.s0}}
+else if(p.mode==="run"){p.s+=sp*dt;const q=jugPath(p.s,p.lane);let da=Math.atan2(q[2],q[3])-p.yaw;da=Math.atan2(Math.sin(da),Math.cos(da));p.yaw+=da*Math.min(1,dt*6);p.x=q[0];p.z=q[1];if(p.s-p.s0>=JG_PATH.L){p.mode="back"}}
+else if(p.mode==="back"){if(jugGo(p,p.hx,p.hz,dt,sp)<.4){p.mode="wait";jugClip(p,0)}}
+else if(p.mode==="wait"){let da=Math.atan2(-p.hx,-p.hz)-p.yaw;da=Math.atan2(Math.sin(da),Math.cos(da));p.yaw+=da*Math.min(1,dt*2)}
+const A=an[p.ci];jugSample(A,p.t,p.buf);let F=p.buf;
 if(p.pci>=0&&p.bl<1){jugSample(an[p.pci],p.pt,p.buf2);const w=p.bl*p.bl*(3-2*p.bl);for(let n=0;n<320;n++)p.buf2[n]+=(p.buf[n]-p.buf2[n])*w;F=p.buf2}
 for(let k=0;k<20;k++){const m=p.bones[k].matrixWorld.elements;for(let n=0;n<16;n++)m[n]=F[k*16+n]}
 const g=p.grp;g.position.set(p.x+rig.position.x,0,p.z+rig.position.z);g.rotation.y=p.yaw+(window.JUG_FLIP||0);g.visible=true})}
