@@ -2651,39 +2651,55 @@ m.rotation.y=Math.atan2(b[0]-a[0],b[1]-a[1])+(window.PPL_FLIP||0);
 const f=Math.min(1,s/.05,(1-s)/.05);for(const q of I.part.mats){q.opacity=f;q.color.setRGB(kk*(1-.08*t),kk*(1-.02*t),kk*(1+.06*t))}});
 PPL.ocl.visible=any;PPL.ocl.position.set(rig.position.x,0,rig.position.z)}
 
-/* ---- jugadores 3D (escena estadio): malla Soccer Player (N. Nascimento y R. Borges), pesos de piel y carrera procedurales ---- */
-const JUG={state:"none",def:null,geo:null,list:[],tex:{},dir:""};
-const JB=["hips","spine","head","thighL","calfL","footL","thighR","calfR","footR","uarmL","farmL","uarmR","farmR"];
-function jugTex(k){if(!JUG.tex[k]){const x=new T.TextureLoader().load(JUG.dir+"jugadores/"+k+".jpg");x.flipY=false;JUG.tex[k]=x}return JUG.tex[k]}
-function jugMake(k){const d=JUG.def,grp=new T.Group(),bones=d.b.map(b=>{const o=new T.Bone();o.name=b.n;return o});
-d.b.forEach((b,i)=>{if(b.p<0){o0(bones[i],b.pos)}else{bones[b.p].add(bones[i]);const pp=d.b[b.p].pos;bones[i].position.set(b.pos[0]-pp[0],b.pos[1]-pp[1],b.pos[2]-pp[2])}});
-function o0(o,p){o.position.set(p[0],p[1],p[2])}
-const mat=new T.MeshBasicMaterial({map:jugTex((k%2?"rojo":"azul")+((k*5)%6+1)),skinning:true,transparent:true,opacity:0,side:T.DoubleSide,fog:false});
-const mesh=new T.SkinnedMesh(JUG.geo,mat);mesh.frustumCulled=false;mesh.add(bones[0]);grp.add(mesh);mesh.updateMatrixWorld(true);mesh.bind(new T.Skeleton(bones));
-grp.renderOrder=-1.6;mesh.renderOrder=-1.6;grp.visible=false;scene.add(grp);
-const b={};d.b.forEach((q,i)=>b[q.n]=bones[i]);
-const hp=d.b[0].pos[1];
-const a=R()*Math.PI*2,r=26+R()*20;
-const p={k,grp,mat,b,hp,x:Math.cos(a)*r,z:Math.sin(a)*r,tx:0,tz:0,ph:R()*6.28,sp:0,tsp:3,yaw:0,mode:"go",tm:0,al:0,vis:false};
-jugTarget(p);p.yaw=Math.atan2(p.tx-p.x,p.tz-p.z);JUG.list.push(p)}
-function jugTarget(p){const a=Math.atan2(p.z,p.x)+(R()-.5)*.9,r=24+R()*24;p.tx=Math.cos(a)*r;p.tz=Math.sin(a)*r;p.tsp=R()<.2?1.4:2.6+R()*1.6}
-function jugLoad(sc){JUG.state="loading";JUG.dir=sc.dir;fetch(sc.dir+"jugadores/jugador.json").then(r=>r.json()).then(d=>{const g=new T.BufferGeometry();g.setAttribute("position",new T.Float32BufferAttribute(d.p,3));g.setAttribute("uv",new T.Float32BufferAttribute(d.uv,2));g.setIndex(d.i);g.setAttribute("skinIndex",new T.Uint16BufferAttribute(d.si,4));g.setAttribute("skinWeight",new T.Float32BufferAttribute(d.sw,4));JUG.def=d;JUG.geo=g;for(let k=0;k<10;k++)jugMake(k);JUG.state="ready"}).catch(()=>{JUG.state="fail"})}
+/* ---- jugadores 3D (escena estadio): futbolista de Mixamo calentando/entrenando; varios aspectos (equipacion, piel, pelo) ---- */
+const JUG={state:"none",geos:null,tex:null,an:null,list:[],dir:""};
+const JG_EX=[0,1,2,3,4,5,6,7,8,9],JG_AZ=-2.83,JG_D=16;
+function f16(u){const e=(u>>10)&31,f=u&1023,s=(u&32768)?-1:1;return e===0?s*5.960464477539063e-8*f:s*Math.pow(2,e-15)*(1+f/1024)}
+function jugLoad(sc){JUG.state="loading";JUG.dir=sc.dir+"jugadores/";const D=JUG.dir,tl=n=>new Promise((ok,no)=>new T.TextureLoader().load(D+n,ok,undefined,no));
+Promise.all([fetch(D+"fut.json").then(r=>r.json()),fetch(D+"fut.bin").then(r=>r.arrayBuffer()),Promise.all([0,1,2,3].map(i=>tl("cuerpo"+i+".jpg"))),Promise.all([0,1,2].map(i=>tl("pelo"+i+".png")))]).then(([J,B,tb,th])=>{
+let o=0;const geos=[];
+for(const q of J.groups){const nv=q.nv,ni=q.ni,ge=new T.BufferGeometry();
+const pq=new Uint16Array(B,o,nv*3);o+=nv*6;o=(o+3)&~3;const pos=new Float32Array(nv*3);for(let i=0;i<nv*3;i++)pos[i]=q.mn[i%3]+pq[i]/65535*q.sz[i%3];
+const uq=new Uint16Array(B,o,nv*2);o+=nv*4;const uv=new Float32Array(nv*2);for(let i=0;i<nv*2;i++)uv[i]=uq[i]/65535;
+const j2=new Uint8Array(B,o,nv*2);o+=nv*2;o=(o+3)&~3;const w2=new Uint8Array(B,o,nv);o+=nv;o=(o+3)&~3;
+const si=new Float32Array(nv*4),sw=new Float32Array(nv*4);for(let i=0;i<nv;i++){si[i*4]=j2[i*2];si[i*4+1]=j2[i*2+1];sw[i*4]=w2[i]/255;sw[i*4+1]=1-w2[i]/255}
+ge.setAttribute("position",new T.BufferAttribute(pos,3));ge.setAttribute("uv",new T.BufferAttribute(uv,2));ge.setAttribute("skinIndex",new T.BufferAttribute(si,4));ge.setAttribute("skinWeight",new T.BufferAttribute(sw,4));
+ge.setIndex(new T.BufferAttribute(new Uint16Array(B,o,ni),1));o+=(ni*2+3)&~3;geos.push([ge,q.mat])}
+JUG.an=J.anims.map(q=>{const n=q.nf*320,u=new Uint16Array(B,q.off,n),F=new Float32Array(n);for(let i=0;i<n;i++)F[i]=f16(u[i]);return{n:q.n,nf:q.nf,fps:q.fps,speed:q.speed,loop:q.loop,F}});
+JUG.geos=geos;JUG.tex={tb,th};
+/* 4 jugadores con aspecto distinto: [cuerpo, pelo, altura, anchura] */
+const LK=[[0,0,1,1],[1,1,1.04,.97],[2,2,.97,1.04],[3,0,1.02,1.0]];
+LK.forEach((l,k)=>{const bones=[],inv=[];for(let i=0;i<20;i++){const b=new T.Bone();b.matrixAutoUpdate=false;bones.push(b);inv.push(new T.Matrix4())}
+const sk=new T.Skeleton(bones,inv),grp=new T.Group(),mb=new T.MeshBasicMaterial({skinning:true,map:tb[l[0]],transparent:true,opacity:0,side:T.DoubleSide,fog:false}),mh=new T.MeshBasicMaterial({skinning:true,map:th[l[1]],transparent:true,opacity:0,alphaTest:.4,side:T.DoubleSide,fog:false});
+for(const [ge,mt] of geos){const me=new T.SkinnedMesh(ge,mt===1?mh:mb);me.frustumCulled=false;me.renderOrder=-1.6;me.bindMode="detached";me.bind(sk,new T.Matrix4());grp.add(me)}
+grp.visible=false;grp.scale.set(l[3],l[2],l[3]);scene.add(grp);
+const a=k/4*Math.PI*2+(R()-.5)*.6,r=1.6+R()*1.6,hx=JG_D*Math.cos(JG_AZ)+Math.cos(a)*r,hz=JG_D*Math.sin(JG_AZ)+Math.sin(a)*r;
+JUG.list.push({k,grp,mats:[mb,mh],bones,hx,hz,x:hx,z:hz,yaw:Math.atan2(-hx,-hz),tyaw:0,al:0,ci:0,t:0,pci:-1,pt:0,bl:1,dur:6,sp:0,w:R()*3,buf:new Float32Array(320),buf2:new Float32Array(320)})});
+JUG.state="ready"}).catch(e=>{console.warn(e);JUG.state="fail"})}
+function jugSample(A,t,out){const x=A.loop?((t*A.fps/A.nf)%1+1)%1*A.nf:Math.min(t*A.fps,A.nf-1.001),i=Math.floor(x)%A.nf,j=A.loop?(i+1)%A.nf:Math.min(i+1,A.nf-1),f=x-Math.floor(x),F=A.F;
+for(let n=0;n<320;n++){const a=F[i*320+n],b=F[j*320+n];out[n]=a+(b-a)*f}}
+function jugNext(p){const an=JUG.an,dh=Math.hypot(p.x-p.hx,p.z-p.hz),r=R();let ci;
+if(r<.22){ci=dh>2?10:(R()<.5?10:11)}else{do{ci=JG_EX[Math.floor(R()*JG_EX.length)]}while(ci===p.ci&&JG_EX.length>1)}
+p.pci=p.ci;p.pt=p.t;p.ci=ci;p.t=0;p.bl=0;const A=an[ci];
+p.dur=A.speed!==0?2.5+R()*3:(A.loop?5+R()*6:A.nf/A.fps);
+/* orientacion: hacia el grupo; en trote, hacia el punto de partida si se han alejado */
+const toH=Math.atan2(p.hx-p.x,p.hz-p.z);
+if(ci===10)p.tyaw=dh>2?toH:p.yaw+(R()-.5)*2;else if(ci===11)p.tyaw=dh>2?toH+Math.PI:p.yaw+(R()-.5)*2;
+else p.tyaw=Math.atan2(JG_D*Math.cos(JG_AZ)-p.x+(R()-.5)*8,JG_D*Math.sin(JG_AZ)-p.z+(R()-.5)*8)}
 function updatePlayers(dt){const sc=SCENES[ST.sc];const on=sc&&sc.id==="estadio";if(!on){JUG.list.forEach(p=>p.grp.visible=false);return}
 if(JUG.state==="none")jugLoad(sc);if(JUG.state!=="ready")return;
-const lv=ST.lv,cnt=lv<3.5?10:lv<4.5?7:lv<5.5?4:lv<6.3?1:0,t=cl((lv-1)/6),kk=1-.55*t;
+const lv=ST.lv,cnt=lv<3.5?4:lv<4.5?3:lv<5.5?2:0,t=cl((lv-1)/6),kk=1-.55*t;
 JUG.list.forEach((p,i)=>{const want=i<cnt?1:0;p.al+=Math.max(-dt*.5,Math.min(dt*.5,want-p.al));
 if(p.al<.01){p.grp.visible=false;return}
-const mt=p.mat;mt.opacity=p.al;mt.color.setRGB(kk*(1-.08*t),kk*(1-.02*t),kk*(1+.06*t));
-const b=p.b,dx=p.tx-p.x,dz=p.tz-p.z,dd=Math.hypot(dx,dz);let moving=p.mode==="go";
-if(p.mode==="go"){if(dd<1){if(R()<.35){p.mode="str";p.tm=3.5+R()*3}else jugTarget(p)}else{const des=Math.atan2(dx,dz);let da=des-p.yaw;da=Math.atan2(Math.sin(da),Math.cos(da));p.yaw+=da*Math.min(1,dt*4);p.sp+=(p.tsp-p.sp)*Math.min(1,dt*2);p.x+=Math.sin(p.yaw)*p.sp*dt;p.z+=Math.cos(p.yaw)*p.sp*dt}}
-else{p.sp+=(0-p.sp)*Math.min(1,dt*4);p.tm-=dt;moving=false;if(p.tm<=0){p.mode="go";jugTarget(p)}}
-const sp=p.sp,fr=sp/(1.2+.25*sp);p.ph+=dt*Math.PI*2*(moving?fr:.9);const ph=p.ph,a=Math.min(1,sp/3.2),A=.3+.5*a,B=.25+.95*a,s=Math.sin(ph),c=Math.cos(ph);
-const st=p.mode==="str"?Math.min(1,(3-0)*0+1):0;
-b.thighL.rotation.x=-A*s*a;b.thighR.rotation.x=A*s*a;b.calfL.rotation.x=.08+B*Math.max(0,c)*a;b.calfR.rotation.x=.08+B*Math.max(0,-c)*a;
-b.footL.rotation.x=-.3*b.calfL.rotation.x;b.footR.rotation.x=-.3*b.calfR.rotation.x;
-if(p.mode==="str"){const w=1.7+1.0*Math.sin(ph*1.1);b.uarmL.rotation.z=w;b.uarmR.rotation.z=-w;b.uarmL.rotation.x=b.uarmR.rotation.x=0;b.farmL.rotation.x=b.farmR.rotation.x=-.15;b.spine.rotation.x=.05;b.thighL.rotation.z=.12*Math.max(0,Math.sin(ph*1.1));b.thighR.rotation.z=-.12*Math.max(0,Math.sin(ph*1.1))}
-else{b.uarmL.rotation.x=.7*a*s;b.uarmR.rotation.x=-.7*a*s;b.uarmL.rotation.z=.08;b.uarmR.rotation.z=-.08;b.farmL.rotation.x=b.farmR.rotation.x=-(.5+.8*a);b.spine.rotation.x=.04+.14*a;b.thighL.rotation.z=b.thighR.rotation.z=0}
-b.hips.position.y=p.hp+.03*a*Math.abs(Math.sin(ph))*(moving?1:0);b.hips.rotation.y=.12*a*s;
+for(const mt of p.mats){mt.opacity=p.al;mt.color.setRGB(kk*(1-.08*t),kk*(1-.02*t),kk*(1+.06*t))}
+const an=JUG.an;if(p.w>0){p.w-=dt;if(p.w<=0){p.ci=-1;jugNext(p)}}
+if(p.w<=0&&p.ci>=0){p.t+=dt;p.pt+=dt;p.bl=Math.min(1,p.bl+dt/.35);const A=an[p.ci];
+ if(p.t>=p.dur)jugNext(p);
+ let da=p.tyaw-p.yaw;da=Math.atan2(Math.sin(da),Math.cos(da));p.yaw+=da*Math.min(1,dt*3);
+ if(A.speed!==0){p.x+=Math.sin(p.yaw)*A.speed*dt;p.z+=Math.cos(p.yaw)*A.speed*dt}}
+const A=an[Math.max(0,p.ci)];jugSample(A,p.t,p.buf);let F=p.buf;
+if(p.pci>=0&&p.bl<1){jugSample(an[p.pci],p.pt,p.buf2);const w=p.bl*p.bl*(3-2*p.bl);for(let n=0;n<320;n++)p.buf2[n]+=(p.buf[n]-p.buf2[n])*w;F=p.buf2}
+for(let k=0;k<20;k++){const m=p.bones[k].matrixWorld.elements;for(let n=0;n<16;n++)m[n]=F[k*16+n]}
 const g=p.grp;g.position.set(p.x+rig.position.x,0,p.z+rig.position.z);g.rotation.y=p.yaw+(window.JUG_FLIP||0);g.visible=true})}
 function loopBuf(b,xs){const X=Math.floor(xs*b.sampleRate),n=b.length-X,o=AC.createBuffer(b.numberOfChannels,n,b.sampleRate);
 for(let c=0;c<b.numberOfChannels;c++){const s=b.getChannelData(c),d=o.getChannelData(c);d.set(s.subarray(0,n));for(let i=0;i<X;i++){const f=i/X*Math.PI/2;d[i]=s[i]*Math.sin(f)+s[n+i]*Math.cos(f)}}return o}
