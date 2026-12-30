@@ -2421,7 +2421,7 @@ const T=THREE,$=i=>document.getElementById(i),cl=(v,a=0,b=1)=>Math.min(b,Math.ma
 let seed=11;const R=()=>(seed=(seed*16807)%2147483647)/2147483647;
 const USER_WIN=/^#u/.test(location.hash),UCODE=((location.hash.match(/^#u=(\d{4,8})/))||[])[1];if(USER_WIN)document.body.classList.add("usr");
 /* ====== Escenas y niveles ====== */
-const SCENES=[{id:"campo",name:"Campo",dir:"escenas/campo/",imgs:[0,0,0,0,0,0,0]},{id:"ciudad",name:"Ciudad",dir:"escenas/ciudad/",imgs:[0,0,0,0,0,0,0],city:true,rv:true,mk:"nocharcos.png"},{id:"ciudad_bis",name:"Ciudad bis",dir:"escenas/ciudad/",dd:"escenas/ciudad_bis/",imgs:[0,0,0,0,0,0,0],city:true,rv:true,mk:"nocharcos.png"}];
+const SCENES=[{id:"campo",name:"Campo",dir:"escenas/campo/",imgs:[0,0,0,0,0,0,0]},{id:"ciudad",name:"Ciudad",dir:"escenas/ciudad/",imgs:[0,0,0,0,0,0,0],city:true,rv:true,mk:"nocharcos.png"}];
 const LV=[ /* rain,wind,bolt,splash,drizzle  (niveles 1..8) */
 {n:"Buen tiempo",rain:0,wind:.05,bolt:0,spl:0,fog:0},{n:"Nubes",rain:0,wind:.1,bolt:0,spl:0,fog:0.03},{n:"Cielo cubierto",rain:0,wind:.2,bolt:0,spl:0,fog:0.14},
 {n:"Llovizna",rain:.14,wind:.25,bolt:0,spl:0,fog:0.28},{n:"Lluvia",rain:.5,wind:.4,bolt:0,spl:.45,fog:0.42},{n:"Lluvia densa",rain:.8,wind:.55,bolt:0,spl:.75,fog:0.58},
@@ -2448,7 +2448,7 @@ function getTex(s,i){const k=s+"_"+i;if(!TXC[k]){const S=SCENES[s],t=S.dir?new T
 function keepTex(s,lo,hi){for(const k in TXC)if(!k.startsWith(s+"_")){TXC[k].dispose();if(TXC[k].image)TXC[k].image=undefined;delete TXC[k]}for(let i=0;i<SCENES[s].imgs.length;i++){const k=s+"_"+i;if(i>=lo-1&&i<=hi+1)getTex(s,i);else if(TXC[k]){TXC[k].dispose();if(TXC[k].image)TXC[k].image=undefined;delete TXC[k]}}}
 const IT=new T.TextureLoader().load("data:image/jpeg;base64,"+DATA.i360);IT.minFilter=T.LinearFilter;IT.generateMipmaps=false;let iw=1,userGo=false,armed=false,userLive=false,lk=0;
 const CGT=new T.TextureLoader().load("data:image/png;base64,"+DATA.cols);CGT.minFilter=T.LinearFilter;CGT.generateMipmaps=false;
-const DT={},CT={};function dtex(i){if(DT[i])return DT[i];const S=SCENES[i],t=S.dir?new T.TextureLoader().load((S.dd||S.dir)+"depth.png",undefined,undefined,loadErr):new T.TextureLoader().load("data:image/png;base64,"+S.depth);t.minFilter=T.LinearFilter;t.generateMipmaps=false;return DT[i]=t}
+const DT={},CT={};function dtex(i){if(DT[i])return DT[i];const S=SCENES[i],t=S.dir?new T.TextureLoader().load(S.dir+"depth.png",undefined,undefined,loadErr):new T.TextureLoader().load("data:image/png;base64,"+S.depth);t.minFilter=T.LinearFilter;t.generateMipmaps=false;return DT[i]=t}
 function ctex(i){const S=SCENES[i];if(!S.dir)return CGT;if(CT[i])return CT[i];const t=new T.TextureLoader().load(S.dir+"cols.png",undefined,undefined,loadErr);t.minFilter=T.LinearFilter;t.generateMipmaps=false;return CT[i]=t}
 const LGD={};const RV0=new T.DataTexture(new Uint8Array([128,128,0,255]),1,1,T.RGBAFormat);RV0.needsUpdate=true;const RT={};
 function rtex(i){const S=SCENES[i];if(!S.rv)return RV0;if(RT[i])return RT[i];const t=new T.TextureLoader().load(S.dir+"riachuelo.png",undefined,undefined,()=>{});t.minFilter=T.LinearFilter;t.generateMipmaps=false;return RT[i]=t}
