@@ -1,3 +1,0 @@
-Modelo "Soccer Player" por Nelson Nascimento y Raul Borges (uso libre con atribucion).
-Contacto de los autores: nelson@trivision.com.br
-Pesos de piel y animacion procedural de carrera: generados para este proyecto.
