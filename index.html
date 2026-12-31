@@ -2421,7 +2421,7 @@ const T=THREE,$=i=>document.getElementById(i),cl=(v,a=0,b=1)=>Math.min(b,Math.ma
 let seed=11;const R=()=>(seed=(seed*16807)%2147483647)/2147483647;
 const USER_WIN=/^#u/.test(location.hash),UCODE=((location.hash.match(/^#u=(\d{4,8})/))||[])[1];if(USER_WIN)document.body.classList.add("usr");
 /* ====== Escenas y niveles ====== */
-const SCENES=[{id:"campo",name:"Campo",dir:"escenas/campo/",imgs:[0,0,0,0,0,0,0]},{id:"ciudad",name:"Ciudad",dir:"escenas/ciudad/",imgs:[0,0,0,0,0,0,0],city:true,rv:true,mk:"nocharcos.png"},{id:"interior",name:"Interior",dir:"escenas/interior/",imgs:[0,0,0,0,0,0,0],inr:true}];
+const SCENES=[{id:"campo",name:"Campo",dir:"escenas/campo/",imgs:[0,0,0,0,0,0,0]},{id:"ciudad",name:"Ciudad",dir:"escenas/ciudad/",imgs:[0,0,0,0,0,0,0],city:true,rv:true,mk:"nocharcos.png"},{id:"interior",name:"Interior",dir:"escenas/interior/",imgs:[0,0,0,0,0,0,0],inr:true,mk:"nocharcos.png"}];
 const LV=[ /* rain,wind,bolt,splash,drizzle  (niveles 1..8) */
 {n:"Buen tiempo",rain:0,wind:.05,bolt:0,spl:0,fog:0},{n:"Nubes",rain:0,wind:.1,bolt:0,spl:0,fog:0.03},{n:"Cielo cubierto",rain:0,wind:.2,bolt:0,spl:0,fog:0.14},
 {n:"Llovizna",rain:.14,wind:.25,bolt:0,spl:0,fog:0.28},{n:"Lluvia",rain:.5,wind:.4,bolt:0,spl:.45,fog:0.42},{n:"Lluvia densa",rain:.8,wind:.55,bolt:0,spl:.75,fog:0.58},
@@ -2452,11 +2452,11 @@ const DT={},CT={};function dtex(i){if(DT[i])return DT[i];const S=SCENES[i],t=S.d
 function ctex(i){const S=SCENES[i];if(!S.dir)return CGT;if(CT[i])return CT[i];const t=new T.TextureLoader().load(S.dir+"cols.png",undefined,undefined,loadErr);t.minFilter=T.LinearFilter;t.generateMipmaps=false;return CT[i]=t}
 const LGD={};const RV0=new T.DataTexture(new Uint8Array([128,128,0,255]),1,1,T.RGBAFormat);RV0.needsUpdate=true;const RT={};
 function rtex(i){const S=SCENES[i];if(!S.rv)return RV0;if(RT[i])return RT[i];const t=new T.TextureLoader().load(S.dir+"riachuelo.png",undefined,undefined,()=>{});t.minFilter=T.LinearFilter;t.generateMipmaps=false;return RT[i]=t}
-const U={sway:{value:0},wet:{value:0},bd:{value:new T.Vector3(0,.3,-1)},Cg:{value:CGT},ct:{value:0},Rv:{value:null},ns:{value:0},rv:{value:0},Dp:{value:null},fg:{value:0},t:{value:0},I:{value:IT},iw:{value:1},A:{value:null},B:{value:null},mx:{value:0},g:{value:0},rain:{value:0},fl:{value:0},dk:{value:0},inr:{value:0}};
+const U={sway:{value:0},wet:{value:0},bd:{value:new T.Vector3(0,.3,-1)},Cg:{value:CGT},ct:{value:0},Rv:{value:null},ns:{value:0},rv:{value:0},Dp:{value:null},fg:{value:0},t:{value:0},I:{value:IT},iw:{value:1},A:{value:null},B:{value:null},mx:{value:0},g:{value:0},rain:{value:0},fl:{value:0},dk:{value:0},inr:{value:0},fli:{value:0},Fl:{value:null}};
 const sg=new T.SphereGeometry(500,64,40);sg.scale(-1,1,1);
 const sky=new T.Mesh(sg,new T.ShaderMaterial({uniforms:U,depthWrite:false,
 vertexShader:"varying vec2 vUv;varying vec3 p;void main(){vUv=uv;p=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}",
-fragmentShader:`uniform sampler2D A,B,I,Dp,Cg,Rv;uniform vec3 bd;uniform float wet,sway,ct,rv;uniform float fg,t,iw,mx,g,rain,fl,dk,ns,inr;varying vec2 vUv;varying vec3 p;
+fragmentShader:`uniform sampler2D A,B,I,Dp,Cg,Rv;uniform vec3 bd;uniform float wet,sway,ct,rv;uniform float fg,t,iw,mx,g,rain,fl,dk,ns,inr,fli;uniform sampler2D Fl;varying vec2 vUv;varying vec3 p;
 vec3 sm(vec2 u){return mix(texture2D(A,u).rgb,texture2D(B,u).rgb,mx);}
 float h3(vec3 x){return fract(sin(dot(x,vec3(12.9898,78.233,37.719)))*43758.5453);}
 float n3(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(h3(i),h3(i+vec3(1,0,0)),f.x),mix(h3(i+vec3(0,1,0)),h3(i+vec3(1,1,0)),f.x),f.y),mix(mix(h3(i+vec3(0,0,1)),h3(i+vec3(1,0,1)),f.x),mix(h3(i+vec3(0,1,1)),h3(i+vec3(1,1,1)),f.x),f.y),f.z);}
@@ -2489,9 +2489,9 @@ float wm=m*smoothstep(0.,.3,.45+1.0*nn-.4);float am=rv*clamp(wm*1.5,0.,1.);
 vec3 wc=mix(c*.35,sk2*.9,.45);float gl=pow(clamp(nn*2.1-.85,0.,1.),2.);wc+=vec3(.8,.9,1.)*gl*(.5+fl*3.);wc+=vec3(.5,.62,.8)*fl*.3;
 c=mix(c,wc,am*.92);}}
 vec3 nd=normalize(p);float ca=dot(nd,bd);float dirw=.3+.7*smoothstep(-.3,1.,ca);float lit=fl*dirw;
-float lm=dot(c,vec3(.3,.59,.11));float tm=1.-dp.g;vec2 uo=vec2(0.,2.5/644.);
+float lm=dot(c,vec3(.3,.59,.11));float tm=(1.-dp.g)*(1.-rmk*fli*.85);vec2 uo=vec2(0.,2.5/644.);
 float rim=tm*(texture2D(Dp,vUv+uo).g+.6*texture2D(Dp,vUv+uo*2.5).g);vec3 lc=vec3(.78,.88,1.15);
-c+=lc*lit*tm*(.2*(1.-lm)+.1);c+=lc*lit*rim*.35*pow(smoothstep(-.4,1.,ca),2.);c*=1.+lit*.7*tm;{float rl=rmk*fl*(.5+.5*smoothstep(-.3,1.,ca));c=c*(1.+rl*1.5)+lc*rl*(.1+.24*(1.-lm));}
+c+=lc*lit*tm*(.2*(1.-lm)+.1);c+=lc*lit*rim*.35*pow(smoothstep(-.4,1.,ca),2.);c*=1.+lit*.7*tm;{float kk=clamp(fl*.8,0.,1.)*rmk*fli;c=mix(c,texture2D(Fl,vUv).rgb,kk);float rl=rmk*fl*(.5+.5*smoothstep(-.3,1.,ca))*(1.-fli);c=c*(1.+rl*1.5)+lc*rl*(.1+.24*(1.-lm));}
 vec3 fc=mix(mix(vec3(.78,.82,.87),vec3(.24,.28,.33),g),sk2,.75)+fl*.25*dirw;c=mix(c,fc,fgT);
 float hz=exp(-abs(p.y)*6.)*(.22*rain+.1*g)*(1.-rmk);
 c=mix(c,mix(vec3(.62,.67,.73),vec3(.2,.23,.27),g),hz);
@@ -2517,6 +2517,7 @@ float a=clamp(fg*.3*(.25+1.1*dn)*hd*vis,0.,.5);
 vec3 col=mix(vec3(.78,.82,.87),vec3(.24,.28,.33),g)+fl*.22*(.3+.7*smoothstep(-.3,1.,dot(d,bd)));
 gl_FragColor=vec4(col,a);}`}));m.renderOrder=-1.5;m.frustumCulled=false;scene.add(m);return m});
 /* ====== Suelo: charcos y ondas/salpicaduras de lluvia ====== */
+const FT0=new T.DataTexture(new Uint8Array([0,0,0,255]),1,1,T.RGBAFormat);FT0.needsUpdate=true;const FTT={};function ftex(i){const S=SCENES[i];if(!S.inr)return FT0;if(FTT[i])return FTT[i];const t=new T.TextureLoader().load(S.dir+"relampago.jpg",undefined,undefined,()=>{});t.minFilter=T.LinearFilter;t.generateMipmaps=false;t.wrapS=T.RepeatWrapping;return FTT[i]=t}
 const MK0=new T.DataTexture(new Uint8Array([0,0,0,255]),1,1,T.RGBAFormat);MK0.needsUpdate=true;const MT={};function mtex(i){const S=SCENES[i];if(!S.mk)return MK0;if(MT[i])return MT[i];const t=new T.TextureLoader().load(S.dir+S.mk,undefined,undefined,()=>{});t.minFilter=T.LinearFilter;t.generateMipmaps=false;t.wrapS=T.RepeatWrapping;return MT[i]=t}
 const GU={t:{value:0},amt:{value:0},pud:{value:0},fl:{value:0},Mk:{value:MK0},mk:{value:0},sc:{value:new T.Vector3(.5,.55,.6)}};
 const gm=new T.Mesh(new T.CircleGeometry(15,48).rotateX(-Math.PI/2),new T.ShaderMaterial({uniforms:GU,transparent:true,depthWrite:false,
@@ -2671,7 +2672,7 @@ const s=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain();s.bu
 let ramp=1;
 function upd(dt){
 const d=ST.lvT-ST.lv;if(Math.abs(d)>1e-4){const spd=Math.max(.55,Math.abs(ST.dist||0)/5,ST.spd>3?ST.spd:0);ST.lv+=Math.sign(d)*Math.min(Math.abs(d),spd*dt)}else ST.lv=ST.lvT;
-{const sc_=SCENES[ST.sc],dT=dtex(ST.sc),cT=ctex(ST.sc);if(!sc_.dir||(rdy(dT)&&rdy(cT))){LGD.d=dT;LGD.c=cT}U.Dp.value=LGD.d||dT;U.Cg.value=LGD.c||cT;U.ct.value=sc_.city?1:0;U.inr.value=sc_.inr?1:0;gm.visible=!sc_.inr;U.ns.value=sc_.ns?1:0;const rT=rtex(ST.sc);U.Rv.value=rdy(rT)||rT===RV0?rT:RV0;{const mT=mtex(ST.sc);GU.Mk.value=mT;GU.mk.value=(mT!==MK0&&rdy(mT))?1:0}}const lvi=cl(ST.lv,1,8),fi=Math.min(7,Math.floor(lvi)),ci=Math.min(7,Math.ceil(Math.min(7,lvi)));keepTex(ST.sc,fi-1,Math.max(0,ci-1));const T7=i=>{const t=getTex(ST.sc,i);if(rdy(t)){LGD.t=t;return t}return rdy(LGD.t)?LGD.t:t};
+{const sc_=SCENES[ST.sc],dT=dtex(ST.sc),cT=ctex(ST.sc);if(!sc_.dir||(rdy(dT)&&rdy(cT))){LGD.d=dT;LGD.c=cT}U.Dp.value=LGD.d||dT;U.Cg.value=LGD.c||cT;U.ct.value=sc_.city?1:0;U.inr.value=sc_.inr?1:0;{const fT=ftex(ST.sc);U.Fl.value=fT;U.fli.value=(fT!==FT0&&rdy(fT))?1:0}U.ns.value=sc_.ns?1:0;const rT=rtex(ST.sc);U.Rv.value=rdy(rT)||rT===RV0?rT:RV0;{const mT=mtex(ST.sc);GU.Mk.value=mT;GU.mk.value=(mT!==MK0&&rdy(mT))?1:0;gm.visible=!sc_.inr||GU.mk.value>0}}const lvi=cl(ST.lv,1,8),fi=Math.min(7,Math.floor(lvi)),ci=Math.min(7,Math.ceil(Math.min(7,lvi)));keepTex(ST.sc,fi-1,Math.max(0,ci-1));const T7=i=>{const t=getTex(ST.sc,i);if(rdy(t)){LGD.t=t;return t}return rdy(LGD.t)?LGD.t:t};
 U.A.value=T7(fi-1);U.B.value=T7(Math.max(0,ci-1));U.mx.value=lvi>=7?0:lvi-fi;if(lvi>=7){U.A.value=T7(6);U.B.value=T7(6)}
 iw+=((hud||userGo?0:1)-iw)*Math.min(1,dt*1.6);U.iw.value=iw;GU.amt.value;const p=P();fogShells.forEach((m,i)=>m.visible=p.fog>.03&&(QL<2||i%2==1));U.rain.value=cl(p.rain);U.g.value=cl((ST.lv-1)/6);U.dk.value=0;U.fg.value=cl(p.fog*1.45+.04,0,1.8);U.wet.value=cl((p.rain-.08)/.47);U.sway.value=ST.lv>=3&&!SCENES[ST.sc].city?.0007*cl(p.wind-.12,0,1.4)*cl(ST.lv-2.2,0,1)*lerp(.35,1,cl(ST.lv-6,0,1)):0;U.t.value+=dt;U.rv.value=SCENES[ST.sc].rv?(x=>x*x*(3-2*x))(cl((p.rain-.1)/.45)):0;flashUpd(dt);U.fl.value=flash;
 GU.t.value+=dt;GU.amt.value=cl(p.spl,0,1.3);GU.pud.value=cl(p.spl*.9,0,1);GU.fl.value=flash;
