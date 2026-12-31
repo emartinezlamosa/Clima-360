@@ -2496,7 +2496,7 @@ vec3 fc=mix(mix(vec3(.78,.82,.87),vec3(.24,.28,.33),g),sk2,.75)+fl*.25*dirw;c=mi
 float hz=exp(-abs(p.y)*6.)*(.22*rain+.1*g);
 c=mix(c,mix(vec3(.62,.67,.73),vec3(.2,.23,.27),g),hz);
 c+=lc*fl*dp.g*(.06+.7*pow(max(ca,0.),5.)*(.3+lm)+.18*sk*dirw);
-c=clamp(c,0.,1.);c=mix(c,c*c*(3.-2.*c),.4*ct);
+c=clamp(c,0.,1.);c=mix(c,c*c*(3.-2.*c),.4);
 gl_FragColor=vec4(c,1.);}`}));
 sky.renderOrder=-2;sky.frustumCulled=false;scene.add(sky);
 /* ====== Niebla volumétrica: cascarones de niebla a distintas distancias, ocultos por lo que está más cerca ====== */
