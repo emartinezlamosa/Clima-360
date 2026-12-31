@@ -2471,7 +2471,7 @@ float sk=smoothstep(-.03,.08,p.y);c*=1.-.1*rain*(1.-sk)*(1.-inr);
 float ay=p.y;vec3 dp=texture2D(Dp,vUv).rgb;float D=2.*pow(200.,dp.r);float rmk=inr*(1.-dp.b);
 vec3 q=p*vec3(5.,11.,5.)+vec3(t*.03,0.,t*.02);float wp=n3(q)*.6+n3(q*2.3+4.)*.4;
 float hterm=row>Gb?1.:.3+.7*exp(-max(hn,0.)*2.);
-float fgR=clamp(fg*(1.-exp(-D/50.))*hterm*(.7+.6*wp)*1.0,0.,.88)*(1.-rmk);
+float fgR=clamp(fg*(1.-exp(-D/50.))*hterm*(.7+.6*wp)*1.0,0.,.88)*(1.-inr);
 float fgS=(1.-exp(-120.*.018*fg*(.7+.6*wp)))*exp(-max(ay,0.)*(5.+4.*(1.-fg)));
 float fgT=clamp(mix(fgR,fgS,dp.g),0.,.9);
 vec2 su=vec2(vUv.x,mix(1.-(Tm-40.)/1288.,1.-70./1288.,ct));
