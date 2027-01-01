@@ -3021,9 +3021,9 @@ sess={s:0,max:ST.lvT,m5:0,m10:0,tr,paused:false,rec:false};saved=true;
 if(kind==="intro"){sess.m5=sess.m10=1;sess.intro={k:-1,t:0,au:null,ended:false,missing:false,ci:-1}}
 if(tr)trPhase();syncUI();um.hidden=true;$("ucnt").hidden=true}
 const INTRO=[
-{id:"interior",min:70,max:120,cap:[["Bienvenido a Entorno 360.",0],["Esto es un tutorial. Aquí el tiempo está en calma.",8],["Toca la pantalla una vez para ver tu menú.",30],["Desde ahí puedes cambiar el volumen o salir.",45]]},
-{id:"ciudad",min:70,max:120,cap:[["Cada entrenamiento dura diez minutos.",0],["Poco a poco, el tiempo irá cambiando.",12],["Respira despacio y mira a tu alrededor.",30],["Si algo te incomoda, toca la pantalla y sal.",48]]},
-{id:"campo",min:70,max:120,cap:[["Hay siete niveles y tres escenarios en cada uno.",0],["Completa los tres para pasar al siguiente nivel.",14],["Lo que completes se podrá repetir en sesión libre.",32],["¡Ya estás listo! Empieza por el nivel 1.",50]]}];
+{id:"interior",min:70,max:240,cap:[["Bienvenido a Entorno 360.",0],["Esto es un tutorial. Aquí el tiempo está en calma.",8],["Toca la pantalla una vez para ver tu menú.",30],["Desde ahí puedes cambiar el volumen o salir.",45]]},
+{id:"ciudad",min:70,max:240,cap:[["Cada entrenamiento dura diez minutos.",0],["Poco a poco, el tiempo irá cambiando.",12],["Respira despacio y mira a tu alrededor.",30],["Si algo te incomoda, toca la pantalla y sal.",48]]},
+{id:"campo",min:70,max:240,cap:[["Hay siete niveles y tres escenarios en cada uno.",0],["Completa los tres para pasar al siguiente nivel.",14],["Lo que completes se podrá repetir en sesión libre.",32],["¡Ya estás listo! Empieza por el nivel 1.",50]]}];
 function introStep(k){const S=sess.intro;S.k=k;S.t=0;S.ended=false;S.missing=false;S.ci=-1;const st=INTRO[k];
 if(S.au)try{S.au.pause()}catch(e){}
 ST.sc=uIdx(st.id);faceStart();setLevel(1);ST.lv=1;ST.dist=0;syncUI();showMsg("Introducción · "+sname(st.id));
