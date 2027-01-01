@@ -3028,8 +3028,7 @@ $("u-train").onclick=()=>go("utrain");$("u-free").onclick=()=>go("ufree");$("u-t
 /* ====== Pausa por voz («pausa» → modo Calma 1 minuto) ====== */
 let REC=null,recWant=false,pz=null,pzEnd=0;
 const vTxt=t=>{const e=$("um-voice");if(e)e.textContent=t};
-const NAT=()=>{const C=window.Capacitor;return !!(C&&C.isNativePlatform&&C.isNativePlatform())};
-const SRN=()=>NAT()&&window.Capacitor.Plugins&&window.Capacitor.Plugins.SpeechRecognition;
+const SRN=()=>{const C=window.Capacitor;return C&&C.isNativePlatform&&C.isNativePlatform()&&C.Plugins&&C.Plugins.SpeechRecognition};
 const NOPT={language:"es-ES",maxResults:3,partialResults:true,popup:false};
 async function nvStart(P){try{const a=await P.available();if(!a.available){vTxt("🎤 La voz no está disponible en este móvil.");return}
 let pm=await P.checkPermissions();if(pm.speechRecognition!=="granted")pm=await P.requestPermissions();if(pm.speechRecognition!=="granted"){vTxt("🎤 Micrófono no permitido: la pausa por voz está desactivada.");return}
