@@ -2421,7 +2421,7 @@ const T=THREE,$=i=>document.getElementById(i),cl=(v,a=0,b=1)=>Math.min(b,Math.ma
 let seed=11;const R=()=>(seed=(seed*16807)%2147483647)/2147483647;
 const USER_WIN=/^#u/.test(location.hash),UCODE=((location.hash.match(/^#u=(\d{4,8})/))||[])[1];if(USER_WIN)document.body.classList.add("usr");
 /* ====== Escenas y niveles ====== */
-const SCENES=[{id:"campo",nf:true,name:"Campo",dir:"escenas/campo/",imgs:[0,0,0,0,0,0,0]},{id:"campobis",b:"campo",nf:true,name:"Campo bis",dir:"escenas/campobis/",md:"escenas/campo/",imgs:[0,0,0,0,0,0,0]},{id:"ciudad",name:"Ciudad",dir:"escenas/ciudad/",imgs:[0,0,0,0,0,0,0],city:true,rv:true,mk:"nocharcos.png"},{id:"interior",name:"Interior",dir:"escenas/interior/",imgs:[0,0,0,0,0,0,0],inr:true,mk:"nocharcos.png"}];
+const SCENES=[{id:"campo",nf:true,name:"Campo",dir:"escenas/campo/",imgs:[0,0,0,0,0,0,0]},{id:"ciudad",name:"Ciudad",dir:"escenas/ciudad/",imgs:[0,0,0,0,0,0,0],city:true,rv:true,mk:"nocharcos.png"},{id:"interior",name:"Interior",dir:"escenas/interior/",imgs:[0,0,0,0,0,0,0],inr:true,mk:"nocharcos.png"}];
 const LV=[ /* rain,wind,bolt,splash,drizzle  (niveles 1..8) */
 {n:"Buen tiempo",rain:0,wind:.05,bolt:0,spl:0,fog:0},{n:"Nubes",rain:0,wind:.1,bolt:0,spl:0,fog:0.03},{n:"Cielo cubierto",rain:0,wind:.2,bolt:0,spl:0,fog:0.14},
 {n:"Llovizna",rain:.14,wind:.25,bolt:0,spl:0,fog:0.28},{n:"Lluvia",rain:.5,wind:.4,bolt:0,spl:.45,fog:0.42},{n:"Lluvia densa",rain:.8,wind:.55,bolt:0,spl:.75,fog:0.58},
