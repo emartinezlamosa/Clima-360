@@ -2867,7 +2867,7 @@ function go(n){$("msgL").classList.remove("on");$("msgR").classList.remove("on")
 function enterHud(){$("fab").hidden=true;SCR.forEach(s=>$("scr-"+s).hidden=true);$("top").hidden=$("hud").hidden=false;hud=true;proView=!USER_WIN&&!UAPP;document.body.classList.toggle("pro",proView);$("live").hidden=!proView;stereo=false;document.body.classList.remove("st");resize();send(snapshot())}
 async function hash(s){try{const d=await crypto.subtle.digest("SHA-256",new TextEncoder().encode("clima360:"+s));return[...new Uint8Array(d)].map(x=>x.toString(16).padStart(2,"0")).join("")}catch(e){let h=5381;for(const c of "clima360:"+s)h=(h*33^c.charCodeAt(0))>>>0;return"f"+h}}
 $("go").onclick=async()=>{initAudio();
-if(matchMedia("(pointer:coarse)").matches&&!gyroOn){let asked=null;try{asked=localStorage.getItem("clima360_gyro")}catch(e){}
+if(!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform())&&matchMedia("(pointer:coarse)").matches&&!gyroOn){let asked=null;try{asked=localStorage.getItem("clima360_gyro")}catch(e){}
 if(!asked){const r=await modal("<h2>🧭 Giroscopio</h2><p>Para mirar alrededor moviendo el móvil, la aplicación necesita permiso para usar el giroscopio (sensor de movimiento). Pulsa «Activar» y acepta el aviso.</p>",[["Activar","y","pri"],["Ahora no","n"]]);try{localStorage.setItem("clima360_gyro","1")}catch(e){}if(r==="y")await gyroToggle()}}
 if(UAPP){uFs();go("usel")}else{loginMode(localStorage.getItem(PWK)?"login":"create");go("login");$("pw").focus()}};
 const QK="clima360_pq",norm=v=>v.normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase().replace(/\s+/g," ").trim();let LM="login";
@@ -3021,21 +3021,30 @@ async function uLeave(to){setStereo(false);if(sess&&sess.tr&&!sess.rec){const r=
 pauseReset();sess=null;um.hidden=true;if(to==="scene"){setLevel(1);go(upend&&upend.kind==="free"?"ufree":"utrain")}else doExit(to)}
 if(UAPP){$("um-scene").onclick=()=>uLeave("scene");$("um-home").onclick=()=>uLeave("home");$("um-quit").onclick=()=>uLeave("quit")}
 let dip=null;const standalone=matchMedia("(display-mode: standalone)").matches||navigator.standalone;
-if(UAPP&&!standalone&&matchMedia("(pointer:coarse)").matches){$("u-instw").hidden=false;$("u-insth").textContent=/iphone|ipad|ipod/i.test(navigator.userAgent)?"Para tener el icono: pulsa Compartir (□↑) en Safari y elige «Añadir a pantalla de inicio».":"Para tener el icono: menú ⋮ del navegador → «Instalar aplicación» o «Añadir a pantalla de inicio»."}
+if(UAPP&&!standalone&&!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform())&&matchMedia("(pointer:coarse)").matches){$("u-instw").hidden=false;$("u-insth").textContent=/iphone|ipad|ipod/i.test(navigator.userAgent)?"Para tener el icono: pulsa Compartir (□↑) en Safari y elige «Añadir a pantalla de inicio».":"Para tener el icono: menú ⋮ del navegador → «Instalar aplicación» o «Añadir a pantalla de inicio»."}
 addEventListener("beforeinstallprompt",e=>{e.preventDefault();dip=e;if(UAPP){$("u-instw").hidden=false;$("u-inst").hidden=false}});
 $("u-inst").onclick=async()=>{if(!dip)return;dip.prompt();try{await dip.userChoice}catch(e){}dip=null;$("u-inst").hidden=true};
 $("u-train").onclick=()=>go("utrain");$("u-free").onclick=()=>go("ufree");$("u-tback").onclick=$("u-fback").onclick=()=>go("usel");$("u-home").onclick=()=>go("intro");$("u-quit").onclick=()=>doExit("quit");
 /* ====== Pausa por voz («pausa» → modo Calma 1 minuto) ====== */
 let REC=null,recWant=false,pz=null,pzEnd=0;
 const vTxt=t=>{const e=$("um-voice");if(e)e.textContent=t};
-function voiceStart(){const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){vTxt("🎤 La voz no está disponible en este navegador.");return}if(REC)return;
+const NAT=()=>{const C=window.Capacitor;return !!(C&&C.isNativePlatform&&C.isNativePlatform())};
+const SRN=()=>NAT()&&window.Capacitor.Plugins&&window.Capacitor.Plugins.SpeechRecognition;
+const NOPT={language:"es-ES",maxResults:3,partialResults:true,popup:false};
+async function nvStart(P){try{const a=await P.available();if(!a.available){vTxt("🎤 La voz no está disponible en este móvil.");return}
+let pm=await P.checkPermissions();if(pm.speechRecognition!=="granted")pm=await P.requestPermissions();if(pm.speechRecognition!=="granted"){vTxt("🎤 Micrófono no permitido: la pausa por voz está desactivada.");return}
+recWant=true;vTxt("🎤 Di «pausa» para descansar 1 minuto.");try{await P.removeAllListeners()}catch(e){}
+P.addListener("partialResults",d=>{const t=((d.matches||[]).join(" ")).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");if(/\bpausa\b/.test(t))calmPause()});
+P.addListener("listeningState",d=>{if(d&&d.status==="stopped"&&recWant)setTimeout(()=>{if(recWant)P.start(NOPT).catch(()=>{})},400)});
+P.start(NOPT).catch(()=>{})}catch(e){vTxt("🎤 La voz no está disponible.")}}
+function voiceStart(){const PN=SRN();if(PN){if(!recWant)nvStart(PN);return}const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){vTxt("🎤 La voz no está disponible en este navegador.");return}if(REC)return;
 REC=new SR();REC.lang="es-ES";REC.continuous=true;REC.interimResults=true;
 REC.onresult=e=>{for(let i=e.resultIndex;i<e.results.length;i++){const t=e.results[i][0].transcript.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");if(/\bpausa\b/.test(t)){calmPause();return}}};
 REC.onstart=()=>vTxt("🎤 Di «pausa» para descansar 1 minuto.");
 REC.onend=()=>{if(recWant)setTimeout(()=>{try{REC&&REC.start()}catch(e){}},300)};
 REC.onerror=e=>{if(e.error==="not-allowed"||e.error==="service-not-allowed"){recWant=false;vTxt("🎤 Micrófono no permitido: la pausa por voz está desactivada.")}};
 recWant=true;try{REC.start()}catch(e){}}
-function voiceStop(){recWant=false;try{REC&&REC.stop()}catch(e){}REC=null}
+function voiceStop(){recWant=false;{const PN=SRN();if(PN){try{PN.stop()}catch(e){}}}try{REC&&REC.stop()}catch(e){}REC=null}
 function calmPause(){if(!sess||pz||sess.paused||performance.now()<pzEnd||!hud)return;
 pz={prev:ST.lvT,to:0};sess.paused=true;setLevel(1);showMsg("Pausa. Respira con calma…");
 pz.to=setTimeout(()=>calmResume(),60000)}
