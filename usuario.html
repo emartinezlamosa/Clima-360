@@ -2740,7 +2740,7 @@ eu.set(gy.beta*D,(gy.alpha-a0)*D,-gy.gamma*D,"YXZ");qg.setFromEuler(eu).multiply
 else{eu.set(pitch,yaw,0,"YXZ");camera.quaternion.setFromEuler(eu)}}
 let gnT;function note(t){const n=$("gnote");n.textContent=t;n.hidden=false;clearTimeout(gnT);gnT=setTimeout(()=>n.hidden=true,7000)}
 async function gyroToggle(){const b=$("x-gyro");if(gyroOn){gyroOn=false;b&&b.classList.remove("on");return}
-try{if(typeof DeviceOrientationEvent!=="undefined"&&typeof DeviceOrientationEvent.requestPermission==="function"){const r=await DeviceOrientationEvent.requestPermission();if(r!=="granted"){note("Permiso del giroscopio denegado. Actívalo en los ajustes del navegador.");return}}}catch(e){note("No se pudo pedir permiso al giroscopio.");return}
+try{if(typeof DeviceOrientationEvent!=="undefined"&&typeof DeviceOrientationEvent.requestPermission==="function"){const r=await DeviceOrientationEvent.requestPermission();if(r!=="granted"){note("Giroscopio sin permiso. En iPhone: cierra Safari del todo (desliza hacia arriba), vuelve a abrir la página y pulsa «Permitir» cuando lo pida. Puedes seguir mirando arrastrando con el dedo.");return}}}catch(e){note("No se pudo pedir permiso al giroscopio.");return}
 gyroOn=true;gy=null;a0=null;b&&b.classList.add("on");
 setTimeout(()=>{if(gyroOn&&!gy){gyroOn=false;b&&b.classList.remove("on");note("Este navegador no envía datos del giroscopio. Si abriste la página dentro de otra app o de un visor, ábrela directamente en Chrome o Safari, o usa el archivo descargado.")}},2000)}
 const sc=new T.StereoCamera(),v2=new T.Vector2();sc.aspect=.5;
@@ -2954,7 +2954,7 @@ $("h-back").onclick=async()=>{if(await endSession()){setLevel(1);go("menu")}};
 $("h-exit").onclick=async()=>{const r=await askExit();if(r&&await endSession())doExit(r)};
 /* ====== Estéreo, teclado, mando, XR ====== */
 const sf=p=>p&&p.catch&&p.catch(()=>{});
-function setStereo(v){stereo=v;document.body.classList.toggle("st",v);if(v){sf(document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen());sf(screen.orientation&&screen.orientation.lock&&screen.orientation.lock("landscape"));if(!gyroOn&&matchMedia("(pointer:coarse)").matches)gyroToggle()}else if(document.fullscreenElement&&!USER_WIN)document.exitFullscreen();resize()}
+function setStereo(v){stereo=v;document.body.classList.toggle("st",v);if(v){sf(document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen());sf(screen.orientation&&screen.orientation.lock&&screen.orientation.lock("landscape"));if(!UAPP&&!gyroOn&&matchMedia("(pointer:coarse)").matches)gyroToggle()}else if(document.fullscreenElement&&!USER_WIN)document.exitFullscreen();resize()}
 const cv=renderer.domElement;let dr=null,lp,tapT=0;
 let umT;const um=$("um");um.innerHTML='<div class="up"><p class="ut">🔊 Volumen</p><input type="range" class="uv" min="0" max="1" step=".01" aria-label="Volumen"><div class="ur"><button class="ub" data-m="2">Binocular</button><button class="ub" data-m="1">Pantalla única</button></div>'+(UAPP?'<p id="um-voice" class="small" style="margin:8px 0 0"></p><div class="um2"><button class="ub" id="um-scene">↩ Salir de la escena</button><button class="ub" id="um-home">🏠 Pantalla principal</button><button class="ub dan" id="um-quit">✖ Salir del programa</button></div>':"")+'</div>';
 function umRefresh(){um.querySelectorAll(".uv").forEach(x=>x.value=uvol);um.querySelectorAll(".ub").forEach(b=>b.classList.toggle("on",(b.dataset.m==="2")===stereo))}
@@ -3000,7 +3000,7 @@ function uRenderFree(){const el=$("u-flist");el.innerHTML="";const hd=document.c
 UORD.forEach(id=>{const r=document.createElement("div");r.className="ufr";r.innerHTML=`<span>${UICON[id]} ${sname(id)}</span>`;
 for(let L=0;L<=7;L++){const b=document.createElement("button"),ok=L===0||uDone(id,L);b.className="ut2 "+(ok?"go":"lk");b.textContent=ok?L:"🔒";b.disabled=!ok;if(ok)b.onclick=()=>uStart("free",id,L);r.append(b)}el.append(r)})}
 let ucT=null,upend=null;
-function uStart(kind,id,L){uFs();voiceStart();if(matchMedia("(pointer:coarse)").matches&&!gyroOn)gyroToggle();initAudio();upend={kind,id,L};ST.sc=uIdx(id);syncUI();SCR.forEach(x=>$("scr-"+x).hidden=true);
+function uStart(kind,id,L){uFs();voiceStart();if(matchMedia("(pointer:coarse)").matches&&!gyroOn)gyroToggle();initAudio();upend={kind,id,L};ST.sc=uIdx(id);{const l0=kind==="train"?TR[L][0][0]:L+1;setLevel(l0);ST.lv=ST.lvT;ST.dist=0}syncUI();SCR.forEach(x=>$("scr-"+x).hidden=true);
 const t0=performance.now();$("ucn").textContent=20;$("ucs").textContent="segundos";$("ucnt").hidden=false;clearInterval(ucT);
 ucT=setInterval(()=>{const n=20-Math.floor((performance.now()-t0)/1000);if(n<=0){clearInterval(ucT);$("ucnt").hidden=true;uBegin().catch(e=>{console.error(e);uFail(e)})}else{$("ucn").textContent=n;$("ucs").textContent=n===1?"segundo":"segundos"}},250)}
 function uFail(e){sess=null;hud=false;go(upend&&upend.kind==="free"?"ufree":"utrain");modal("<h2>No se pudo iniciar la escena</h2><p class=\"small\">"+esc(String(e&&e.message||e))+"</p>",[["Aceptar",1,"pri"]])}
