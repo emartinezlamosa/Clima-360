@@ -62,7 +62,7 @@ tr.ur{cursor:pointer}tr.ur:hover{background:rgba(255,255,255,.08)}
 #bye{position:fixed;inset:0;background:#06090d;display:grid;place-items:center;z-index:70;text-align:center;padding:20px}
 
 .tg{display:grid;gap:6px}.tg .tr{display:grid;grid-template-columns:5.5em repeat(7,1fr);gap:4px;align-items:center}.tg .tn{font-size:13px;opacity:.85}
-.tg button{padding:9px 0;font-weight:600;background:#3a4350;border-color:#4b5666}.tg button.ok{background:#2e7d4f;border-color:#3fa56a;color:#fff}.tg button.no{background:#9b2f2f;border-color:#c24444;color:#fff}.tg button.sel{outline:3px solid #fff;outline-offset:1px}
+.tg button{padding:9px 0;font-weight:600;background:#3a4350;border-color:#4b5666}.tg button.ok{background:#2e7d4f;border-color:#3fa56a;color:#fff}.tg button.no{background:#3a4350;border-color:#4b5666;color:#aab}.tg button.sel{background:#e3b600;border-color:#ffd83a;color:#1a1400}
 .tg.ro button{pointer-events:none;padding:5px 0;font-size:13px}.tgh{display:grid;grid-template-columns:5.5em repeat(7,1fr);gap:4px;font-size:12px;opacity:.7;text-align:center}
 #m-loaded{padding:12px;border-radius:12px;border:1px solid #2b3a52;background:rgba(8,12,18,.6);display:grid;gap:8px}#m-loaded h2{margin:0}
 .ubig{gap:14px}.utile{display:flex;align-items:center;gap:16px;padding:18px 20px;text-align:left;font-size:20px;border-radius:18px}.utile b{display:block}.utile small{display:block;font-size:14px;opacity:.85;margin-top:3px}.utile .ue{font-size:38px}
@@ -94,9 +94,9 @@ body.papp #scr-usel,body.papp #scr-utrain,body.papp #scr-ufree,body.papp #ucnt{d
 <h2>Tipo de sesión</h2><div class="r" id="m-mode"><button data-mode="free">Sesión libre</button><button data-mode="train">Entrenamiento</button></div>
 <div id="m-free" hidden style="display:grid;gap:8px"><h2>Escena</h2><div class="r" id="m-scenes"></div><h2>Condición meteorológica (nivel de exposición)</h2><div class="lv" id="m-levels"></div></div>
 <div id="m-train" hidden style="display:grid;gap:8px"><h2>Usuario</h2><input id="t-user" type="text" list="t-users" placeholder="Nombre o código (nuevo o ya existente)" maxlength="40" autocomplete="off"><datalist id="t-users"></datalist>
-<h2>Escena y nivel de entrenamiento</h2><div id="t-grid" class="tg"></div><p id="t-info" class="small"></p></div>
+<h2>Escena y nivel de entrenamiento</h2><div id="t-grid" class="tg"></div></div>
 <p id="m-link" class="small" style="text-align:center"></p><div class="startrow" id="m-start" hidden><button id="b-start" class="pri">Iniciar sesión</button></div>
-<details id="m-advw" hidden><summary>Parámetros meteorológicos</summary><div id="m-adv" style="display:grid;gap:8px;margin-top:8px"></div></details>
+<details id="m-advw" open hidden><summary>Parámetros meteorológicos</summary><div id="m-adv" style="display:grid;gap:8px;margin-top:8px"></div></details>
 <div class="r"><button id="b-link">📱 Conectar móvil</button><button id="b-logs">📋 Cargar sesiones</button></div>
 <div class="r"><button id="b-menu-back">← Volver</button><button id="b-menu-exit" class="dan">Salir</button></div>
 </div></div>
@@ -112,6 +112,7 @@ body.papp #scr-usel,body.papp #scr-utrain,body.papp #scr-ufree,body.papp #ucnt{d
 <button id="u-train" class="utile pri"><span class="ue">🎯</span><span><b>Entrenamiento</b><small>Avanza paso a paso, nivel a nivel</small></span></button>
 <button id="u-free" class="utile"><span class="ue">🌦</span><span><b>Sesión libre</b><small>Repite lo que ya has conseguido</small></span></button>
 <p class="small" style="text-align:center">Para que nada te moleste, activa el modo «No molestar» de tu móvil antes de empezar.</p>
+<div id="u-instw" hidden style="display:grid;gap:6px;justify-items:center"><button id="u-inst" hidden>📲 Añadir icono a la pantalla de inicio</button><p id="u-insth" class="small" style="text-align:center;margin:0"></p></div>
 <div class="r"><button id="u-home">← Inicio</button><button id="u-quit" class="dan">Salir del programa</button></div></div></div>
 <div id="scr-utrain" class="scr full" hidden><div class="p ubig"><h1>🎯 Entrenamiento</h1><p class="small">Completa los tres escenarios de un nivel para desbloquear el siguiente. Cada sesión dura 10 minutos.</p><div id="u-tlist" class="ulist"></div><div class="r"><button id="u-tback">← Volver</button></div></div></div>
 <div id="scr-ufree" class="scr full" hidden><div class="p ubig"><h1>🌦 Sesión libre</h1><p class="small">El nivel 0 está siempre disponible. Los demás se desbloquean al completarlos en el entrenamiento. 🔒 = todavía bloqueado.</p><div id="u-flist" class="ulist"></div><div class="r"><button id="u-fback">← Volver</button></div></div></div>
@@ -2862,7 +2863,10 @@ const SCR=["intro","login","menu","logs","usel","utrain","ufree"];
 function go(n){$("msgL").classList.remove("on");$("msgR").classList.remove("on");vrText("");SCR.forEach(s=>$("scr-"+s).hidden=s!==n);$("top").hidden=$("hud").hidden=true;hud=false;proView=false;document.body.classList.remove("pro");$("live").hidden=true;resize();if(!USER_WIN)send(snapshot());$("fab").hidden=USER_WIN;if(n==="logs"){$("lg-f").value="";LG.user=null;renderLogs()}if(n==="menu")buildMenu();if(n==="utrain")uRenderTrain();if(n==="ufree")uRenderFree()}
 function enterHud(){$("fab").hidden=true;SCR.forEach(s=>$("scr-"+s).hidden=true);$("top").hidden=$("hud").hidden=false;hud=true;proView=!USER_WIN&&!UAPP;document.body.classList.toggle("pro",proView);$("live").hidden=!proView;stereo=false;document.body.classList.remove("st");resize();send(snapshot())}
 async function hash(s){try{const d=await crypto.subtle.digest("SHA-256",new TextEncoder().encode("clima360:"+s));return[...new Uint8Array(d)].map(x=>x.toString(16).padStart(2,"0")).join("")}catch(e){let h=5381;for(const c of "clima360:"+s)h=(h*33^c.charCodeAt(0))>>>0;return"f"+h}}
-$("go").onclick=()=>{initAudio();if(UAPP){uFs();go("usel")}else{loginMode(localStorage.getItem(PWK)?"login":"create");go("login");$("pw").focus()}};
+$("go").onclick=async()=>{initAudio();
+if(matchMedia("(pointer:coarse)").matches&&!gyroOn){let asked=null;try{asked=localStorage.getItem("clima360_gyro")}catch(e){}
+if(!asked){const r=await modal("<h2>🧭 Giroscopio</h2><p>Para mirar alrededor moviendo el móvil, la aplicación necesita permiso para usar el giroscopio (sensor de movimiento). Pulsa «Activar» y acepta el aviso.</p>",[["Activar","y","pri"],["Ahora no","n"]]);try{localStorage.setItem("clima360_gyro","1")}catch(e){}if(r==="y")await gyroToggle()}}
+if(UAPP){uFs();go("usel")}else{loginMode(localStorage.getItem(PWK)?"login":"create");go("login");$("pw").focus()}};
 const QK="clima360_pq",norm=v=>v.normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase().replace(/\s+/g," ").trim();let LM="login";
 function loginMode(m){LM=m;$("lg-t").textContent=m==="create"?"Crea tu contraseña de profesional":m==="forgot"?"Recuperar contraseña":"Acceso profesional";
 $("pq-l").hidden=$("pq").hidden=m==="login";$("pw2").hidden=m==="login";$("pw").placeholder=m==="forgot"?"Nueva contraseña":"Contraseña";$("pw2").placeholder=m==="forgot"?"Repite la nueva contraseña":"Repite la contraseña";
@@ -2887,7 +2891,7 @@ $("b-menu-exit").onclick=async()=>{const r=await askExit();if(r)doExit(r)};$("by
 $("b-logs").onclick=()=>go("logs");$("b-logs-back").onclick=()=>{if(LG.user){LG.user=null;renderLogs()}else go("menu")};
 function setLevel(l){ST.ov={rain:null,wind:null,bolt:null,fog:null};ST.lvT=l;ST.dist=Math.abs(l-ST.lv);ST.spd=0;syncUI();send(snapshot())}
 function setScene(i){ST.sc=i;send(snapshot());syncUI()}
-const LVB=[];function levelButtons(el){el.innerHTML="";LV.forEach((l,i)=>{const b=document.createElement("button");b.innerHTML=`${i}<small>${l.n}</small>`;b.onclick=()=>setLevel(i+1);b.dataset.l=i+1;el.append(b)})}
+const LVB=[];function levelButtons(el){el.innerHTML="";LV.forEach((l,i)=>{const b=document.createElement("button");b.textContent=i;b.onclick=()=>setLevel(i+1);b.dataset.l=i+1;el.append(b)})}
 function sceneButtons(el){el.innerHTML="";SCENES.forEach((s,i)=>{const b=document.createElement("button");b.textContent=s.name;b.dataset.s=i;b.onclick=()=>setScene(i);el.append(b)});}
 function sliders(el,pre){const L=[["g","Intensidad global",1,8,.01],["rain","Lluvia",0,1.3,.01],["wind","Viento",0,1.5,.01],["fog","Niebla",0,1.3,.01],["bolt","Rayos y truenos",0,1.5,.01]];
 el.innerHTML=L.map(([k,n,a,b,s])=>`<label class="sl">${n}<input type="range" id="${pre}${k}" min="${a}" max="${b}" step="${s}"><output id="${pre}${k}o"></output></label>`).join("");
@@ -2895,7 +2899,7 @@ L.forEach(([k])=>$(pre+k).oninput=e=>{const v=+e.target.value;if(k==="g"){ST.ov=
 function syncUI(fromSlider){const p=P();document.querySelectorAll("[data-l]").forEach(b=>b.classList.toggle("on",Math.abs(ST.lvT-+b.dataset.l)<.5));
 document.querySelectorAll("[data-s]").forEach(b=>b.classList.toggle("on",+b.dataset.s===ST.sc));
 ["m-","x-"].forEach(pre=>{const set=(k,v)=>{const e=$(pre+k);if(!e)return;if(!(fromSlider&&document.activeElement===e))e.value=v;$(pre+k+"o").textContent=(+e.value-(k==="g"?1:0)).toFixed(1)};set("g",ST.lvT);set("rain",p.rain);set("wind",p.wind);set("bolt",p.bolt);set("fog",p.fog)})}
-let MODE=null,TL=1,LOADED=null;
+let MODE="free",TL=1,LOADED=null;
 const trainDoneAll=u=>{const m={};SCENES.forEach((sc,i)=>m[i]=trainDone(u,sc.name));return m};
 function nextPending(u){const m=trainDoneAll(u);for(let L=1;L<=7;L++)for(let i=0;i<SCENES.length;i++)if(!m[i].has(L))return[i,L];return[ST.sc,7]}
 function tgrid(el,u,ro){const m=u?trainDoneAll(u):null;el.className="tg"+(ro?" ro":"");el.innerHTML="";
@@ -2906,15 +2910,13 @@ el.append(r)})}
 function buildTrain(auto){const u=canonUser($("t-user").value);
 $("t-users").innerHTML=[...new Set(load().map(r=>r.code))].map(c=>`<option value="${c.replace(/"/g,"&quot;")}">`).join("");
 if(auto&&u){const[i,L]=nextPending(u);ST.sc=i;TL=L;syncUI()}
-tgrid($("t-grid"),u,false);const d=u?trainDone(u,SCENES[ST.sc].name):new Set();
-const ph=TR[TL].map(([l,sec])=>(sec>=60?sec/60+" min":sec+" s")+" de nivel "+(l-1)).join(" → ");
-$("t-info").textContent=(!u?"Escribe un usuario (nuevo o existente) para ver su progreso: verde = completado, rojo = pendiente. ":"Verde = completado · Rojo = pendiente. ")+`Seleccionado: ${SCENES[ST.sc].name}, nivel ${TL} (${ph}). `+(u&&d.has(TL)?"Ya completado: si lo haces de nuevo contará como repetición y no cambiará el avance.":"Se da por superado al completar los 10 minutos y confirmar la valoración de malestar.")}
+tgrid($("t-grid"),u,false)}
 function setMode(m){MODE=m;document.querySelectorAll("[data-mode]").forEach(b=>b.classList.toggle("on",b.dataset.mode===m));$("m-free").hidden=m!=="free";$("m-train").hidden=m!=="train";$("m-advw").hidden=m!=="free";$("m-start").hidden=!m;if(m==="train")buildTrain(true)}
 document.querySelectorAll("[data-mode]").forEach(b=>b.onclick=()=>setMode(b.dataset.mode));$("t-user").oninput=()=>buildTrain(true);
 function renderLoaded(){const el=$("m-loaded");if(!LOADED){el.hidden=true;return}const u=LOADED,all=load().filter(r=>r.code===u),m=trainDoneAll(u);let tot=0;SCENES.forEach((sc,i)=>tot+=m[i].size);
 const free=all.filter(r=>r.mode==="free").sort((a,b)=>b.id-a.id),fd=free.filter(r=>r.dur>=GOAL);
-el.hidden=false;el.innerHTML=`<h2>Usuario cargado: ${esc(u)}</h2><p class="small">${all.length} sesión(es) registradas · ${fd.length} sesión(es) libre(s) completada(s) · ${tot}/${SCENES.length*7} entrenamientos superados</p><div id="ld-grid"></div><p class="small">Verde = completado · Rojo = pendiente</p>`+(free.length?`<h2 style="font-size:15px">Sesiones libres</h2><div class="small">`+free.map(r=>`${new Date(r.date).toLocaleDateString("es-ES")} · ${esc(r.scene)} · nivel máx. ${Math.max(0,Math.round(r.max-1))} · ${fmt(r.dur)} · ${r.dur>=GOAL?"✔ completada":"incompleta"}`).join("<br>")+"</div>":"")+`<div class="r"><button id="ld-clear" class="linkb">Quitar usuario cargado</button></div>`;
-tgrid($("ld-grid"),u,true);$("ld-clear").onclick=()=>{LOADED=null;$("t-user").value="";renderLoaded();if(MODE==="train")buildTrain(true)}}
+el.hidden=false;el.innerHTML=`<h2>Usuario cargado: ${esc(u)}</h2>`+(free.length?`<h2 style="font-size:15px">Sesiones libres</h2><div class="small">`+free.map(r=>`${new Date(r.date).toLocaleDateString("es-ES")} · ${esc(r.scene)} · nivel máx. ${Math.max(0,Math.round(r.max-1))} · ${fmt(r.dur)} · ${r.dur>=GOAL?"✔ completada":"incompleta"}`).join("<br>")+"</div>":"")+`<div class="r"><button id="ld-clear" class="linkb">Quitar usuario cargado</button></div>`;
+$("ld-clear").onclick=()=>{LOADED=null;$("t-user").value="";renderLoaded();if(MODE==="train")buildTrain(true)}}
 function loadUser(u){LOADED=u;MODE="train";$("t-user").value=u;go("menu")}
 $("b-logs-load").onclick=()=>{if(LG.user)loadUser(LG.user)};
 function buildMenu(){sceneButtons($("m-scenes"));levelButtons($("m-levels"));sliders($("m-adv"),"m-");syncUI();renderLoaded();setMode(MODE)}
@@ -2999,10 +3001,11 @@ UORD.forEach(id=>{const r=document.createElement("div");r.className="ufr";r.inne
 for(let L=0;L<=7;L++){const b=document.createElement("button"),ok=L===0||uDone(id,L);b.className="ut2 "+(ok?"go":"lk");b.textContent=ok?L:"🔒";b.disabled=!ok;if(ok)b.onclick=()=>uStart("free",id,L);r.append(b)}el.append(r)})}
 let ucT=null,upend=null;
 function uStart(kind,id,L){uFs();voiceStart();if(matchMedia("(pointer:coarse)").matches&&!gyroOn)gyroToggle();initAudio();upend={kind,id,L};ST.sc=uIdx(id);syncUI();SCR.forEach(x=>$("scr-"+x).hidden=true);
-let n=20;$("ucn").textContent=n;$("ucs").textContent="segundos";$("ucnt").hidden=false;clearInterval(ucT);
-ucT=setInterval(()=>{n--;if(n<=0){clearInterval(ucT);$("ucnt").hidden=true;uBegin()}else{$("ucn").textContent=n;$("ucs").textContent=n===1?"segundo":"segundos"}},1000)}
+const t0=performance.now();$("ucn").textContent=20;$("ucs").textContent="segundos";$("ucnt").hidden=false;clearInterval(ucT);
+ucT=setInterval(()=>{const n=20-Math.floor((performance.now()-t0)/1000);if(n<=0){clearInterval(ucT);$("ucnt").hidden=true;uBegin().catch(e=>{console.error(e);uFail(e)})}else{$("ucn").textContent=n;$("ucs").textContent=n===1?"segundo":"segundos"}},250)}
+function uFail(e){sess=null;hud=false;go(upend&&upend.kind==="free"?"ufree":"utrain");modal("<h2>No se pudo iniciar la escena</h2><p class=\"small\">"+esc(String(e&&e.message||e))+"</p>",[["Aceptar",1,"pri"]])}
 $("ucx").onclick=()=>{voiceStop();clearInterval(ucT);$("ucnt").hidden=true;go(upend&&upend.kind==="free"?"ufree":"utrain")};
-async function uBegin(){const{kind,id,L}=upend;await initAudio();wakeOn();
+async function uBegin(){const{kind,id,L}=upend;try{await Promise.race([initAudio(),new Promise(r=>setTimeout(r,2500))])}catch(e){}wakeOn();
 const tr=kind==="train"?{user:"usuario",lv:L,plan:TR[L],ph:-1,rep:false,sid:id}:null;
 sess={s:0,max:ST.lvT,m5:0,m10:0,tr,paused:false,rec:false};saved=true;if(!tr){setLevel(L+1);ST.lv=ST.lvT;ST.dist=0}
 if(tr)trPhase();enterHud();syncUI();setStereo(true);um.hidden=true}
@@ -3014,6 +3017,10 @@ sess=null;setLevel(1);um.hidden=true;go("utrain")}
 async function uLeave(to){setStereo(false);if(sess&&sess.tr&&!sess.rec){const r=await modal("<h2>¿Salir del entrenamiento?</h2><p class=\"small\">Si sales ahora, esta sesión no contará como completada.</p>",[["Salir","y","dan"],["Seguir","c"]]);if(r!=="y"){setStereo(true);return}}
 pauseReset();sess=null;um.hidden=true;if(to==="scene"){setLevel(1);go(upend&&upend.kind==="free"?"ufree":"utrain")}else doExit(to)}
 if(UAPP){$("um-scene").onclick=()=>uLeave("scene");$("um-home").onclick=()=>uLeave("home");$("um-quit").onclick=()=>uLeave("quit")}
+let dip=null;const standalone=matchMedia("(display-mode: standalone)").matches||navigator.standalone;
+if(UAPP&&!standalone&&matchMedia("(pointer:coarse)").matches){$("u-instw").hidden=false;$("u-insth").textContent=/iphone|ipad|ipod/i.test(navigator.userAgent)?"Para tener el icono: pulsa Compartir (□↑) en Safari y elige «Añadir a pantalla de inicio».":"Para tener el icono: menú ⋮ del navegador → «Instalar aplicación» o «Añadir a pantalla de inicio»."}
+addEventListener("beforeinstallprompt",e=>{e.preventDefault();dip=e;if(UAPP){$("u-instw").hidden=false;$("u-inst").hidden=false}});
+$("u-inst").onclick=async()=>{if(!dip)return;dip.prompt();try{await dip.userChoice}catch(e){}dip=null;$("u-inst").hidden=true};
 $("u-train").onclick=()=>go("utrain");$("u-free").onclick=()=>go("ufree");$("u-tback").onclick=$("u-fback").onclick=()=>go("usel");$("u-home").onclick=()=>go("intro");$("u-quit").onclick=()=>doExit("quit");
 /* ====== Pausa por voz («pausa» → modo Calma 1 minuto) ====== */
 let REC=null,recWant=false,pz=null,pzEnd=0;
