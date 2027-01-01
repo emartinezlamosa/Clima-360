@@ -2458,6 +2458,23 @@ const sky=new T.Mesh(sg,new T.ShaderMaterial({uniforms:U,depthWrite:false,
 vertexShader:"varying vec2 vUv;varying vec3 p;void main(){vUv=uv;p=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}",
 fragmentShader:`uniform sampler2D A,B,I,Dp,Cg,Rv;uniform vec3 bd;uniform float wet,sway,ct,rv;uniform float fg,t,iw,mx,g,rain,fl,dk,ns,inr,bs,fli;uniform sampler2D Fl;varying vec2 vUv;varying vec3 p;
 vec3 sm(vec2 u){return mix(texture2D(A,u).rgb,texture2D(B,u).rgb,mx);}
+vec3 hh3(vec2 p){vec3 q=fract(vec3(p.xyx)*vec3(.1031,.1030,.0973));q+=dot(q,q.yzx+33.33);return fract((q.xxy+q.yzz)*q.zyx);}
+vec3 glassW(vec2 uv,float t,float am){
+vec2 off=vec2(0.);float hi=0.,dk2=0.;
+for(int L=0;L<2;L++){float cols=L==0?150.:240.,rws=L==0?75.:120.;
+float cl0=floor(uv.x*cols);vec3 hc=hh3(vec2(cl0,7.+float(L)));
+float sp=(.25+hc.x*.5)*(L==0?1.:.7);float yy=uv.y*rws*.6+t*sp+.7*sin(t*sp*2.6+hc.y*6.28)*.5;
+float rw=floor(yy),f=fract(yy);vec3 hr=hh3(vec2(cl0,rw+31.*float(L)));
+float fx=fract(uv.x*cols);float cx=.25+hr.x*.5;
+float ex=step(hr.z,am*(L==0?.5:.8));
+vec2 dd=vec2((fx-cx)*1.,(f-.3)*.9);float r=length(dd*vec2(1.,1.35));
+float rad=(L==0?.2:.11)+hr.y*.06;
+float drop=smoothstep(rad,rad*.55,r)*ex;
+float tr=smoothstep(.035,.0,abs(fx-cx))*smoothstep(.28,.42,f)*(1.-smoothstep(.42,1.,f))*ex*(L==0?.6:0.);
+off+=dd*drop*.014*(L==0?1.:.55)+vec2(0.,-.002)*tr;
+hi+=drop*smoothstep(-.1,.2,-dd.y*.6-dd.x*.4+.05)*.5+tr*.1;dk2+=drop*.35+tr*.15;}
+return vec3(off,hi)+vec3(0.,0.,0.)*dk2;}
+
 float h3(vec3 x){return fract(sin(dot(x,vec3(12.9898,78.233,37.719)))*43758.5453);}
 float n3(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(h3(i),h3(i+vec3(1,0,0)),f.x),mix(h3(i+vec3(0,1,0)),h3(i+vec3(1,1,0)),f.x),f.y),mix(mix(h3(i+vec3(0,0,1)),h3(i+vec3(1,0,1)),f.x),mix(h3(i+vec3(0,1,1)),h3(i+vec3(1,1,1)),f.x),f.y),f.z);}
 void main(){
@@ -2465,13 +2482,15 @@ vec3 cg=texture2D(Cg,vec2(vUv.x,.5)).rgb;float Gb=560.+cg.r*200.,Tm=400.+cg.g*30
 float hn=(Gb-row)/max(Gb-Tm,20.);
 float wy=smoothstep(Tm-16.,Tm+2.,row)*(1.-smoothstep(Gb-4.,Gb+8.,row))*(1.-smoothstep(.098,.104,vUv.x)*(1.-smoothstep(.134,.140,vUv.x)));float hf=clamp(hn,0.,1.3);
 float swv=0.*sway*(1.-ns)*wy*(.25+.75*hf)*(.65*sin(t*1.1+vUv.x*46.)+.35*sin(t*2.3+vUv.x*83.+1.7))*(.7+.3*sin(t*.37+vUv.x*9.));
-vec2 uv2=vUv+vec2(swv,0.);
+vec3 dp0=texture2D(Dp,vUv).rgb;float gmk=inr*smoothstep(.45,.75,dp0.b);float gam=clamp((rain-.12)/.7,0.,1.)*gmk;vec3 gw=vec3(0.);
+if(gam>.01){gw=glassW(vUv,t,gam);}
+vec2 uv2=vUv+vec2(swv,0.)+gw.xy*gam;
 vec3 c=mix(texture2D(A,uv2).rgb,texture2D(B,uv2).rgb,mx);c=mix(c,texture2D(I,vUv).rgb,iw);
-float sk=smoothstep(-.03,.08,p.y);c*=1.-.1*rain*(1.-sk)*(1.-inr);
+c*=1.-.3*smoothstep(.75,1.,g)*gmk;c+=vec3(.55,.62,.72)*gw.z*gam*.7*(.5+fl);float sk=smoothstep(-.03,.08,p.y);c*=1.-.1*rain*(1.-sk)*(1.-inr);
 float ay=p.y;vec3 dp=texture2D(Dp,vUv).rgb;float D=2.*pow(200.,dp.r);float rmk=inr*(1.-dp.b);
 vec3 q=p*vec3(5.,11.,5.)+vec3(t*.03,0.,t*.02);float wp=n3(q)*.6+n3(q*2.3+4.)*.4;
 float hterm=row>Gb?1.:.3+.7*exp(-max(hn,0.)*2.);
-float fgR=clamp(fg*(1.-exp(-D/50.))*hterm*(.7+.6*wp)*1.0,0.,.93)*(1.-inr);
+float fgR=clamp(fg*(1.-exp(-D/50.))*hterm*(.7+.6*wp)*1.0*(row>Gb?1.:mix(1.,.3,smoothstep(.12,.8,hn)*(1.-dp.g))),0.,.93)*(1.-inr);
 float fgS=(1.-exp(-120.*.018*fg*(.7+.6*wp)))*exp(-max(ay,0.)*(5.+4.*(1.-fg)));
 float fgT=clamp(mix(fgR,fgS,dp.g),0.,.9)*(1.-inr);fgT=max(fgT,inr*bs*dp.b*clamp(fg*(.6+.5*wp)*(.55+.45*exp(-abs(ay)*3.)),0.,.7));
 vec2 su=vec2(vUv.x,mix(1.-(Tm-40.)/1288.,1.-70./1288.,ct));
@@ -2513,7 +2532,7 @@ float ay=max(d.y,0.);float hd=mix(exp(-ay*(7.-2.*fg)),exp(-ay*3.),dp.g*.0);
 vec3 q=w*(.9/ (R*.18+6.))+vec3(t*.05*(1.+K*.2),t*.01,t*.035)+K*17.;
 float n=n3(q)*.55+n3(q*2.1+9.)*.3+n3(q*4.3+3.)*.15;
 float dn=smoothstep(.28,.78,n);
-float a=clamp(fg*.3*(.25+1.1*dn)*hd*vis,0.,.5);
+float a=clamp(fg*.3*(.25+1.1*dn)*hd*vis*mix(1.,.3,(1.-dp.g)*smoothstep(.0,.05,d.y)),0.,.5);
 vec3 col=mix(vec3(.78,.82,.87),vec3(.24,.28,.33),g)+fl*.22*(.3+.7*smoothstep(-.3,1.,dot(d,bd)));
 gl_FragColor=vec4(col,a);}`}));m.renderOrder=-1.5;m.frustumCulled=false;scene.add(m);return m});
 /* ====== Suelo: charcos y ondas/salpicaduras de lluvia ====== */
