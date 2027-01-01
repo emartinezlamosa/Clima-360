@@ -1,1 +1,0 @@
-Coloca aquí t1.mp3 (interior), t2.mp3 (ciudad) y t3.mp3 (campo) con la voz del tutorial del nivel 0. Si faltan, la app muestra los textos en pantalla.
