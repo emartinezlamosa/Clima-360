@@ -2468,11 +2468,11 @@ float rw=floor(yy),f=fract(yy);vec3 hr=hh3(vec2(cl0,rw+31.*float(L)));
 float fx=fract(uv.x*cols);float cx=.25+hr.x*.5;
 float ex=step(hr.z,am*(L==0?.5:.8));
 vec2 dd=vec2((fx-cx)*1.,(f-.3)*.9);float r=length(dd*vec2(1.,1.35));
-float rad=(L==0?.2:.11)+hr.y*.06;
+float rad=((L==0?.2:.11)+hr.y*.06)*.5;
 float drop=smoothstep(rad,rad*.55,r)*ex;
-float tr=smoothstep(.035,.0,abs(fx-cx))*smoothstep(.28,.42,f)*(1.-smoothstep(.42,1.,f))*ex*(L==0?.6:0.);
-off+=dd*drop*.014*(L==0?1.:.55)+vec2(0.,-.002)*tr;
-hi+=drop*smoothstep(-.1,.2,-dd.y*.6-dd.x*.4+.05)*.5+tr*.1;dk2+=drop*.35+tr*.15;}
+float tr=smoothstep(.02,.0,abs(fx-cx))*smoothstep(.28,.42,f)*(1.-smoothstep(.42,1.,f))*ex*(L==0?.6:0.);
+off+=(dd*drop*.014*(L==0?1.:.55)+vec2(0.,-.002)*tr)*.5;
+hi+=(drop*smoothstep(-.1,.2,-dd.y*.6-dd.x*.4+.05)*.5+tr*.1)*.5;dk2+=drop*.35+tr*.15;}
 return vec3(off,hi)+vec3(0.,0.,0.)*dk2;}
 
 float h3(vec3 x){return fract(sin(dot(x,vec3(12.9898,78.233,37.719)))*43758.5453);}
