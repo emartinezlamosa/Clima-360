@@ -1,5 +1,5 @@
 {
- "name": "Entorno 360",
+ "name": "Entorno 360 · Profesional",
  "short_name": "Clima 360",
  "start_url": "./",
  "scope": "./",
@@ -19,5 +19,6 @@
    "type": "image/png",
    "purpose": "any maskable"
   }
- ]
+ ],
+ "id": "./"
 }
