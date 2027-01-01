@@ -2462,8 +2462,8 @@ const renderer=new T.WebGLRenderer({antialias:!MOB,powerPreference:"high-perform
 renderer.domElement.addEventListener("webglcontextlost",e=>{e.preventDefault();window.__showErr&&__showErr("WebGL perdido (falta de memoria gráfica)")});const QS=[1,.8,.65,.5];let QL=MOB?1:0;try{const sv=localStorage.getItem("clima360_ql"+(MOB?"m":"d"));if(sv!=null)QL=Math.min(3,Math.max(0,+sv||0))}catch(e){}
 function setQL(l,save){QL=l;renderer.setPixelRatio((MOB?1:Math.min(devicePixelRatio,2))*QS[l]);renderer.setSize(innerWidth,innerHeight);if(save)try{localStorage.setItem("clima360_ql"+(MOB?"m":"d"),l)}catch(e){}}
 setQL(QL);
-let fN=0,fT=0,lowC=0,okC=0,qHold=3;function qAuto(raw){if(raw>.25){fN=0;fT=0;return}fN++;fT+=raw;if(fT<1.5)return;const fps=fN/fT;fN=0;fT=0;if(qHold>0){qHold--;return}
-if(fps<42){okC=0;if(++lowC>=2&&QL<3){lowC=0;setQL(QL+1,true);qHold=2}}else{lowC=0}}
+let fN=0,fT=0,lowC=0,okC=0,qHold=1;function qAuto(raw){if(raw>.25){fN=0;fT=0;return}fN++;fT+=raw;if(fT<1)return;const fps=fN/fT;fN=0;fT=0;if(qHold>0){qHold--;return}
+if(fps<50){okC=0;if(++lowC>=2&&QL<3){lowC=0;setQL(QL+1,true);qHold=2}}else{lowC=0}}
 renderer.xr.enabled=true;
 document.body.prepend(renderer.domElement);
 const scene=new T.Scene(),camera=new T.PerspectiveCamera(70,innerWidth/innerHeight,.1,700),rig=new T.Group();rig.position.y=1.6;rig.add(camera);scene.add(rig);
@@ -2710,7 +2710,7 @@ async function initAudio(){if(AC){AC.resume();return}
 AC=new(window.AudioContext||window.webkitAudioContext)();AC.resume();out=AC.createGain();const dc=AC.createDynamicsCompressor();out.connect(dc);dc.connect(AC.destination);if(USER_WIN&&!mg){try{const ms=AC.createMediaElementSource(mus);mg=AC.createGain();mg.gain.value=0;ms.connect(mg);mg.connect(AC.destination);mus.volume=1}catch(e){}}applyVol();
 for(let i=0;i<5;i++){try{const b=await new Promise((ok,no)=>AC.decodeAudioData(b64(DATA.nat[i]),ok,no));const s=AC.createBufferSource(),g=AC.createGain();s.buffer=loopBuf(b,1.5);s.loop=true;g.gain.value=0;s.connect(g).connect(out);s.start();ag[i]=g}catch(e){}}
 for(let i=0;i<8;i++){try{tb[i]=await new Promise((ok,no)=>AC.decodeAudioData(b64(DATA.thu[i]),ok,no))}catch(e){}}audioOn=true;loadSceneSnd(ST.sc)}
-function applyVol(){if(out)out.gain.value=(localMute||muted)?0:((USER_WIN||UAPP)?uvol:ST.vol);mus.muted=muted||localMute}
+let introF=1;function applyVol(){if(out)out.gain.value=(localMute||muted)?0:((USER_WIN||UAPP)?uvol:ST.vol)*introF;mus.muted=muted||localMute}
 function thunder(v){if(!AC||!tb.length||ambMul<.05)return;v=cl(v,.12,1);let k;do{k=Math.floor(R()*8)}while(k===lastT&&tb.length>1);lastT=k;if(!tb[k])return;
 const s=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain();s.buffer=tb[k];s.playbackRate.value=.94+R()*.12;f.type="lowpass";const io=SCENES[ST.sc].inr;f.frequency.value=io?260+v*1100:900+v*14000;g.gain.value=(.35+.75*v)*(io?.95:1);s.connect(f).connect(g).connect(out);s.start()}
 /* ====== Actualización ====== */
@@ -2735,7 +2735,7 @@ for(const id in SSND){const S=SSND[id],on=id===cid;S.g&&S.g.gain.setTargetAtTime
 /* ====== Mirada ====== */
 let PSINGLE=false;try{PSINGLE=localStorage.getItem("clima360_pview")==="1"}catch(e){}
 let proView=false,tq=new T.Quaternion(),lastLook=0,uArmed=false;
-const Y0={campo:2.26,ciudad:.85,interior:1.95};let yaw=1.26,pitch=0,gyroOn=false,gy=null,a0=null,stereo=false,ml=false;
+const Y0={campo:5.4,ciudad:.85,interior:2.74};let yaw=1.26,pitch=0,gyroOn=false,gy=null,a0=null,stereo=false,ml=false;
 const zee=new T.Vector3(0,0,1),q0=new T.Quaternion(),q1=new T.Quaternion(-Math.sqrt(.5),0,0,Math.sqrt(.5)),eu=new T.Euler(),qg=new T.Quaternion(),qy=new T.Quaternion(),up=new T.Vector3(0,1,0);
 addEventListener("deviceorientation",e=>{if(e.alpha==null)return;gy=e;if(a0==null)a0=e.alpha});
 function faceStart(){const sc=SCENES[ST.sc];yaw=Y0[(sc&&sc.id)]!=null?Y0[sc.id]:1.26;pitch=0;if(gy)a0=gy.alpha}
@@ -2824,7 +2824,7 @@ function liveUI(){if(!proView)return;$("lv-chip").textContent=PSINGLE?"👁 Vist
 function tick(dt){acc+=dt;if(acc<.25)return;const d=acc;acc=0;if(!USER_WIN){syncUI(true);if(proView){renderSum();liveUI()}}
 if(USER_WIN){send({t:"hi",a:armed,s:stereo?1:0});if(!gyroOn&&0){}auto+=d;if(auto>.2){auto=0;}return}
 if(localMute&&performance.now()-uwSeen>4000){localMute=false;applyVol()}
-if(sess){if(!sess.paused)sess.s+=d;sess.max=Math.max(sess.max,ST.lvT);if(sess.intro)introTick(d);if(sess.tr){trPhase();if(!sess.rec&&sess.s>=600){sess.rec=1;saved=true;finishTrain(sess.tr)}}$("tim").textContent=fmt(sess.s);
+if(sess){if(!sess.paused)sess.s+=d;sess.max=Math.max(sess.max,ST.lvT);{const f=sess.intro?.4:1;if(f!==introF){introF=f;applyVol()}}if(sess.intro)introTick(d);if(sess.tr){trPhase();if(!sess.rec&&sess.s>=600){sess.rec=1;saved=true;finishTrain(sess.tr)}}$("tim").textContent=fmt(sess.s);
 if(!sess.m5&&sess.s>=300){sess.m5=1;showMsg(M5);send({t:"msg",x:M5})}if(!sess.m10&&sess.s>=600){sess.m10=1;showMsg(M10);send({t:"msg",x:M10})}}}
 const KEY="clima360_sesiones",PWK="clima360_pw";
 const load=()=>{try{return JSON.parse(localStorage.getItem(KEY)||"[]")}catch(e){return[]}},store=a=>{try{localStorage.setItem(KEY,JSON.stringify(a))}catch(e){}};
@@ -3010,6 +3010,7 @@ let ucT=null,upend=null;
 const uToday=()=>{const d=new Date();return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate()};
 const uLock=()=>{const t=UP._day;return t&&(t.d===uToday()||Date.now()<t.ts)?t:null};
 async function uTrainTry(id,L){const t=uLock();if(t&&(t.id!==id||t.L!==L)){await modal(`<h2>Hoy ya has elegido tu entrenamiento</h2><p>Solo puedes practicar un escenario al día en el modo entrenamiento. Hoy puedes repetir <b>${sname(t.id)} · nivel ${t.L}</b>, o esperar a mañana para elegir otro.</p>`,[["Entendido",1,"pri"]]);return}uStart("train",id,L)}
+setInterval(()=>{if(introF!==1&&!(sess&&sess.intro)){introF=1;applyVol()}},500);
 function uReady(){const i=Math.max(0,Math.min(6,Math.floor(Math.min(ST.lv,7)+1e-6)-1));return rdy(getTex(ST.sc,i))&&rdy(dtex(ST.sc))&&rdy(ctex(ST.sc))}
 function uStart(kind,id,L){uFs();if(matchMedia("(pointer:coarse)").matches&&!gyroOn)gyroToggle();initAudio();upend={kind,id,L};ST.sc=uIdx(id);
 setLevel(kind==="train"?TR[L][0][0]:kind==="intro"?1:L+1);ST.lv=ST.lvT;ST.dist=0;syncUI();
@@ -3024,13 +3025,10 @@ sess={s:0,max:ST.lvT,m5:0,m10:0,tr,paused:false,rec:false};saved=true;
 if(kind==="train"){UP._day={d:uToday(),id,L,ts:Date.now()};uSave()}
 if(kind==="intro"){sess.m5=sess.m10=1;sess.intro={k:-1,t:0,au:null,ended:false,missing:false,ci:-1}}
 if(tr)trPhase();syncUI();um.hidden=true;$("ucnt").hidden=true}
-const INTRO=[
-{id:"interior",min:70,max:240,cap:[["Bienvenido a Entorno 360.",0],["Esto es un tutorial. Aquí el tiempo está en calma.",8],["Toca la pantalla una vez para ver tu menú.",30],["Desde ahí puedes cambiar el volumen o salir.",45]]},
-{id:"ciudad",min:70,max:240,cap:[["Cada entrenamiento dura diez minutos.",0],["Poco a poco, el tiempo irá cambiando.",12],["Respira despacio y mira a tu alrededor.",30],["Si algo te incomoda, toca la pantalla y sal.",48]]},
-{id:"campo",min:70,max:240,cap:[["Hay siete niveles y tres escenarios en cada uno.",0],["Completa los tres para pasar al siguiente nivel.",14],["Lo que completes se podrá repetir en sesión libre.",32],["¡Ya estás listo! Empieza por el nivel 1.",50]]}];
+const INTRO=[{id:"interior",t:"La casa",min:70,max:240,cap:[]},{id:"ciudad",t:"La ciudad",min:70,max:240,cap:[]},{id:"campo",t:"El campo",min:70,max:240,cap:[]}];
 function introStep(k){const S=sess.intro;S.k=k;S.t=0;S.ended=false;S.missing=false;S.ci=-1;const st=INTRO[k];
 if(S.au)try{S.au.pause()}catch(e){}
-ST.sc=uIdx(st.id);faceStart();setLevel(1);ST.lv=1;ST.dist=0;syncUI();showMsg("Introducción · "+sname(st.id));
+ST.sc=uIdx(st.id);faceStart();setLevel(1);ST.lv=1;ST.dist=0;syncUI();showMsg(st.t);
 try{const a=new Audio("escenas/tutorial/t"+(k+1)+".mp3");a.volume=uvol;a.onended=()=>{S.ended=true};a.onerror=()=>{S.missing=true};const pr=a.play();if(pr&&pr.catch)pr.catch(()=>{S.missing=true});S.au=a}catch(e){S.missing=true}}
 function introTick(d){const S=sess.intro;if(S.k<0){introStep(0);return}S.t+=d;const st=INTRO[S.k];
 if(S.missing)while(S.ci+1<st.cap.length&&S.t>=st.cap[S.ci+1][1]+4){S.ci++;showMsg(st.cap[S.ci][0])}

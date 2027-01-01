@@ -18,6 +18,28 @@ jobs:
         run: |
           mkdir -p www && cp usuario.html www/index.html && cp -r escenas www/escenas
           cp icon-192.png icon-512.png apple-touch-icon.png favicon.png manifest-usuario.json www/
+      - name: Three.js local (sin internet)
+        run: |
+          curl -fsSL https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js -o www/three.min.js
+          test $(stat -c%s www/three.min.js) -gt 400000
+          sed -i 's|https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js|three.min.js|' www/index.html
+          grep -c 'src="three.min.js"' www/index.html
+      - name: Reducir tamaño (imágenes y audios)
+        run: |
+          pip install pillow -q
+          python3 - <<'PY'
+          import glob
+          from PIL import Image
+          for f in glob.glob('www/escenas/*/c[1-7].jpg')+glob.glob('www/escenas/*/relampago.jpg'):
+              im=Image.open(f).convert('RGB'); w=2048 if 'relampago' in f else 3072
+              if im.width>w: im=im.resize((w,w//2),Image.LANCZOS)
+              im.save(f,quality=82,optimize=True)
+          PY
+          for f in www/escenas/*/*.mp3; do
+            case "$f" in */tutorial/*) args="-ac 1 -b:a 64k";; *) args="-b:a 80k";; esac
+            ffmpeg -loglevel error -y -i "$f" $args /tmp/x.mp3 && mv /tmp/x.mp3 "$f"
+          done
+          du -sh www www/escenas/*
       - name: Capacitor
         run: |
           npm init -y >/dev/null
