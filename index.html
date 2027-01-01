@@ -2994,19 +2994,22 @@ if(UAPP&&/reset/.test(location.hash)){UP={};try{localStorage.removeItem(UPK)}cat
 const uSave=()=>{try{localStorage.setItem(UPK,JSON.stringify(UP))}catch(e){}};
 const uDone=(id,L)=>!!(UP[id]&&UP[id][L]),uLevelDone=L=>UORD.every(id=>uDone(id,L)),uLevelOpen=L=>L===1||uLevelDone(L-1);
 function uFs(){const d=document.documentElement;try{if(!document.fullscreenElement&&d.requestFullscreen)d.requestFullscreen().catch(()=>{})}catch(e){}try{if(screen.orientation&&screen.orientation.lock)screen.orientation.lock("landscape").catch(()=>{})}catch(e){}}
-function uRenderTrain(){const el=$("u-tlist");el.innerHTML="";let first=null;
+function uRenderTrain(){const el=$("u-tlist");el.innerHTML="";let first=null;{const t=uLock();if(t){const n=document.createElement("p");n.className="small";n.style.textAlign="center";n.textContent="Hoy puedes repetir: "+sname(t.id)+" · nivel "+t.L+". Los demás, a partir de mañana.";el.append(n)}}
 {const box=document.createElement("div");box.className="ulv";const dn=!!UP._intro;box.innerHTML=`<h3>Nivel 0 · Introducción${dn?" ✅":""}</h3><p class="sub">Un recorrido corto por los tres escenarios que te explica cómo funcionan los entrenamientos.</p>`;
 const row=document.createElement("div");row.className="utr";const b=document.createElement("button");b.className="ut2 "+(dn?"dn":"go");b.innerHTML=`<span>🎓 Tutorial</span><small>${dn?"✔ Hecho · repetir":"Empezar"}</small>`;b.onclick=()=>uStart("intro","interior",0);row.append(b);box.append(row);el.append(box);if(!dn)first=box}
 for(let L=1;L<=7;L++){const open=uLevelOpen(L),done=uLevelDone(L),box=document.createElement("div");box.className="ulv"+(open?"":" lk");
 box.innerHTML=`<h3>Nivel ${L} · ${LV[L].n}${done?" ✅":""}</h3><p class="sub">${open?(done?"¡Nivel completado! Puedes repetirlo cuando quieras.":"Completa los tres escenarios para pasar al siguiente nivel."):"🔒 Completa primero el nivel "+(L-1)+" en los tres escenarios."}</p>`;
 const row=document.createElement("div");row.className="utr";
-UORD.forEach(id=>{const b=document.createElement("button"),dn=uDone(id,L);b.className="ut2 "+(!open?"lk":dn?"dn":"go");b.innerHTML=`<span>${UICON[id]} ${sname(id)}</span><small>${!open?"🔒 Bloqueado":dn?"✔ Hecho · repetir":"Empezar"}</small>`;if(!open)b.disabled=true;else b.onclick=()=>uStart("train",id,L);row.append(b)});
+UORD.forEach(id=>{const b=document.createElement("button"),dn=uDone(id,L);b.className="ut2 "+(!open?"lk":dn?"dn":"go");b.innerHTML=`<span>${UICON[id]} ${sname(id)}</span><small>${!open?"🔒 Bloqueado":dn?"✔ Hecho · repetir":"Empezar"}</small>`;if(!open)b.disabled=true;else b.onclick=()=>uTrainTry(id,L);row.append(b)});
 box.append(row);el.append(box);if(open&&!done&&!first)first=box}
 if(first)setTimeout(()=>first.scrollIntoView({block:"center"}),60)}
 function uRenderFree(){const el=$("u-flist");el.innerHTML="";const hd=document.createElement("div");hd.className="ufr";hd.innerHTML="<span></span>"+[0,1,2,3,4,5,6,7].map(n=>`<span style="text-align:center;font-size:12px;opacity:.7">${n}</span>`).join("");el.append(hd);
 UORD.forEach(id=>{const r=document.createElement("div");r.className="ufr";r.innerHTML=`<span>${UICON[id]} ${sname(id)}</span>`;
 for(let L=0;L<=7;L++){const b=document.createElement("button"),ok=L===0||uDone(id,L);b.className="ut2 "+(ok?"go":"lk");b.textContent=ok?L:"🔒";b.disabled=!ok;if(ok)b.onclick=()=>uStart("free",id,L);r.append(b)}el.append(r)})}
 let ucT=null,upend=null;
+const uToday=()=>{const d=new Date();return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate()};
+const uLock=()=>{const t=UP._day;return t&&(t.d===uToday()||Date.now()<t.ts)?t:null};
+async function uTrainTry(id,L){const t=uLock();if(t&&(t.id!==id||t.L!==L)){await modal(`<h2>Hoy ya has elegido tu entrenamiento</h2><p>Solo puedes practicar un escenario al día en el modo entrenamiento. Hoy puedes repetir <b>${sname(t.id)} · nivel ${t.L}</b>, o esperar a mañana para elegir otro.</p>`,[["Entendido",1,"pri"]]);return}uStart("train",id,L)}
 function uReady(){const i=Math.max(0,Math.min(6,Math.floor(Math.min(ST.lv,7)+1e-6)-1));return rdy(getTex(ST.sc,i))&&rdy(dtex(ST.sc))&&rdy(ctex(ST.sc))}
 function uStart(kind,id,L){uFs();if(matchMedia("(pointer:coarse)").matches&&!gyroOn)gyroToggle();initAudio();upend={kind,id,L};ST.sc=uIdx(id);
 setLevel(kind==="train"?TR[L][0][0]:kind==="intro"?1:L+1);ST.lv=ST.lvT;ST.dist=0;syncUI();
@@ -3018,6 +3021,7 @@ $("ucx").onclick=()=>{clearInterval(ucT);$("ucnt").hidden=true;sess=null;setSter
 async function uGo(){const{kind,id,L}=upend;
 const tr=kind==="train"?{user:"usuario",lv:L,plan:TR[L],ph:-1,rep:false,sid:id}:null;
 sess={s:0,max:ST.lvT,m5:0,m10:0,tr,paused:false,rec:false};saved=true;
+if(kind==="train"){UP._day={d:uToday(),id,L,ts:Date.now()};uSave()}
 if(kind==="intro"){sess.m5=sess.m10=1;sess.intro={k:-1,t:0,au:null,ended:false,missing:false,ci:-1}}
 if(tr)trPhase();syncUI();um.hidden=true;$("ucnt").hidden=true}
 const INTRO=[
