@@ -21,7 +21,7 @@ jobs:
       - name: Capacitor
         run: |
           npm init -y >/dev/null
-          npm i @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6 @capacitor-community/speech-recognition@6
+          npm i @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6 @capacitor/app@6
           npx cap init "Clima 360" com.edu.clima360 --web-dir www
           npx cap add android
           npx cap sync android
@@ -29,7 +29,7 @@ jobs:
         run: |
           M=android/app/src/main/AndroidManifest.xml
           sed -i 's|<activity|<activity android:screenOrientation="sensorLandscape"|' $M
-          sed -i 's|</manifest>|<uses-permission android:name="android.permission.RECORD_AUDIO"/><uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS"/><queries><intent><action android:name="android.speech.RecognitionService"/></intent></queries></manifest>|' $M
+          sed -i 's|</manifest>|<uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS"/></manifest>|' $M
           cp android-build/MainActivity.java android/app/src/main/java/com/edu/clima360/MainActivity.java
           rm -rf android/app/src/main/res/mipmap-anydpi-v26
           pip install pillow -q
