@@ -2541,13 +2541,13 @@ float mu=fract(atan(v.y,v.x)/6.2831853),mth=1.5707963+atan(1.6/max(d,.05));float
 gl_FragColor=vec4(col,a*fade*clamp(amt*3.,0.,1.)*(1.-mm));}`}));
 gm.position.y=.012;gm.renderOrder=-1;scene.add(gm);
 /* ====== Lluvia en tres capas (cercana, media, lejana) ====== */
-const N=17000,rp=new Float32Array(N*3),rs=new Float32Array(N),rl=new Uint8Array(N),rv=new Float32Array(N*6),rc=new Float32Array(N*6),rg=new T.BufferGeometry();
+const N=26000,rp=new Float32Array(N*3),rs=new Float32Array(N),rl=new Uint8Array(N),rv=new Float32Array(N*6),rc=new Float32Array(N*6),rg=new T.BufferGeometry();
 const LY=[{n:.12,box:9,h:12,k:1.25,len:1.7,a:.34},{n:.33,box:26,h:30,k:1,len:1,a:.46},{n:.55,box:70,h:50,k:.8,len:.55,a:.58}];
 for(let i=0;i<N;i++){const f=i/N,l=f<LY[0].n?0:f<LY[0].n+LY[1].n?1:2;rl[i]=l;const Y=LY[l];rp[i*3]=(R()-.5)*Y.box*2;rp[i*3+1]=R()*Y.h;rp[i*3+2]=(R()-.5)*Y.box*2;rs[i]=(.85+R()*.3)*Y.k}
 const ra=new T.BufferAttribute(rv,3),rca=new T.BufferAttribute(rc,3);ra.setUsage(T.DynamicDrawUsage);rca.setUsage(T.DynamicDrawUsage);rg.setAttribute("position",ra);rg.setAttribute("color",rca);
 const rm=new T.LineSegments(rg,new T.ShaderMaterial({uniforms:{Dp:U.Dp,inr:U.inr},vertexColors:true,transparent:true,depthWrite:false,blending:T.AdditiveBlending,vertexShader:"varying vec3 w;varying vec3 vc;void main(){w=position;vc=color;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}",fragmentShader:"uniform sampler2D Dp;uniform float inr;varying vec3 w;varying vec3 vc;void main(){if(inr>.5){vec3 d=w-cameraPosition;vec3 n=normalize(d);float u=fract(atan(n.z,n.x)/6.2831853);float v=1.-acos(clamp(n.y,-1.,1.))/3.14159265;if(texture2D(Dp,vec2(u,v)).b<.5||length(d.xz)<mix(10.,3.5,smoothstep(-.02,-.1,n.y)))discard;}gl_FragColor=vec4(vc,1.);}"}));rm.frustumCulled=false;rm.renderOrder=1;scene.add(rm);
 function drops(dt,p){const sh=cl(p.rain,0,1.3)/1.3;rg.setDrawRange(0,0);if(sh<.01)return;
-const thr=((10/17)*1.05*Math.min(sh,.77)+.46*cl((p.rain-1)/.25,0,1))*[1,1,.82,.66][QL];const sp=15+13*Math.min(1,p.rain),w=p.wind*.6,lit=.6+.4*(1-U.g.value*.5);let o=0;
+const thr=((10/17)*1.05*Math.min(sh,.77)+.46*cl((p.rain-1)/.25,0,1))*(17000/N)*(1+.55*cl((p.rain-1)/.25,0,1))*[1,1,.82,.66][QL];const sp=15+13*Math.min(1,p.rain),w=p.wind*.6,lit=.6+.4*(1-U.g.value*.5);let o=0;
 for(let i=0;i<N;i++){const Y=LY[rl[i]];if(((i*2654435761)%1000)/1000>thr)continue;
 let x=rp[i*3]+w*sp*rs[i]*dt,y=rp[i*3+1]-sp*rs[i]*dt;const z=rp[i*3+2]+w*.25*sp*rs[i]*dt*.3;
 if(y<-1.6){y+=Y.h+1.6;x=(R()-.5)*Y.box*2}if(x>Y.box)x-=Y.box*2;rp[i*3]=x;rp[i*3+1]=y;
