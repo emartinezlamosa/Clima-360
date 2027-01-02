@@ -36,7 +36,6 @@ jobs:
               im.save(f,quality=82,optimize=True)
           PY
           for f in www/escenas/*/*.mp3; do
-            case "$f" in */tutorial/*) args="-ac 1 -b:a 64k";; *) args="-b:a 80k";; esac
             ffmpeg -loglevel error -y -i "$f" $args /tmp/x.mp3 && mv /tmp/x.mp3 "$f"
           done
           du -sh www www/escenas/*
