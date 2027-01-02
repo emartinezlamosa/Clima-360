@@ -2799,7 +2799,7 @@ peer.on("open",()=>fin(PCODE));
 peer.on("error",e=>{if(e.type==="unavailable-id"){try{peer.destroy()}catch(x){}tryId()}else{if(!done)PCODE=null;fin(null)}});
 peer.on("connection",c=>{conns.push(c);c.on("open",()=>{updLink();try{c.send(snapshot())}catch(x){}});c.on("data",onmsg);const rm=()=>{conns=conns.filter(x=>x!==c);updLink()};c.on("close",rm);c.on("error",rm)});
 peer.on("disconnected",()=>{try{peer.reconnect()}catch(x){}})};tryId()})}
-async function linkDialog(btn){const pr0=hostStart();const pr=modal('<h2>Conectar móvil</h2><div id="lk-body" class="small">Preparando el enlace…</div>',[[typeof btn==="string"?btn:"Cerrar",null]]);const code=await pr0;const b=$("lk-body");if(!b){await pr;return}
+async function linkDialog(btn){const pr0=hostStart();const pr=modal('<h2>Conectar móvil</h2><div id="lk-body" class="small">Preparando el enlace…</div>',(typeof btn==="string"?[["▶ Empezar","go","pri"],[btn,null]]:[["Cerrar",null]]));const code=await pr0;const b=$("lk-body");if(!b){await pr;return}
 if(!code){b.innerHTML="No se pudo contactar con el servicio de emparejamiento. Revisa la conexión a internet e inténtalo de nuevo.";await pr;return}
 const web=/^https?:/.test(location.protocol),url=location.href.split("#")[0]+"#u="+code;let qr="";
 if(web){try{const q=qrcode(0,"M");q.addData(url);q.make();qr='<div style="background:#fff;padding:6px;display:inline-block;border-radius:8px;margin:8px 0">'+q.createSvgTag({cellSize:4,margin:1,scalable:true}).replace("<svg",'<svg style="width:170px;height:170px"')+'</div>'}catch(e){}}
