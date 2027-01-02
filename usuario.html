@@ -2461,10 +2461,10 @@ const P=()=>({rain:ST.ov.rain??base("rain"),wind:ST.ov.wind??base("wind"),bolt:S
 const MOB=/Android|iPhone|iPad|iPod|Mobi/i.test(navigator.userAgent)||(navigator.maxTouchPoints>1&&Math.min(screen.width,screen.height)<900);
 const renderer=new T.WebGLRenderer({antialias:!MOB,powerPreference:"high-performance"});
 renderer.domElement.addEventListener("webglcontextlost",e=>{e.preventDefault();window.__showErr&&__showErr("WebGL perdido (falta de memoria gráfica)")});const QS=[1,.8,.65,.5];let QL=MOB?1:0;try{localStorage.removeItem("clima360_qld");localStorage.removeItem("clima360_qlm")}catch(e){}
-function setQL(l){QL=l;renderer.setPixelRatio((MOB?1:Math.min(devicePixelRatio,2))*QS[l]);renderer.setSize(innerWidth,innerHeight)}
+function setQL(l){QL=l;renderer.setPixelRatio(Math.max(MOB?1:.5,Math.min(devicePixelRatio||1,MOB?1.75:2)*QS[l]));renderer.setSize(innerWidth,innerHeight)}
 setQL(QL);
 let fN=0,fT=0,lowC=0,okC=0,qHold=1,upC=0,upBlk=0;const QL0=MOB?1:0;function qAuto(raw){if(raw>.25){fN=0;fT=0;return}fN++;fT+=raw;if(fT<1)return;const fps=fN/fT;fN=0;fT=0;if(qHold>0){qHold--;return}
-if(fps<50){okC=0;upC=0;if(++lowC>=2&&QL<3){lowC=0;setQL(QL+1);qHold=2;if(QL>QL0)upBlk=Math.max(upBlk,0)}}else{lowC=0;if(fps>=57&&QL>0){if(upBlk>0)upBlk--;else if(++upC>=25){upC=0;setQL(QL-1);qHold=2;upBlk=60}}else upC=0}}
+if(fps<50){okC=0;upC=0;if(++lowC>=2&&QL<(USER_WIN?2:3)){lowC=0;setQL(QL+1);qHold=2;if(QL>QL0)upBlk=Math.max(upBlk,0)}}else{lowC=0;if(fps>=57&&QL>0){if(upBlk>0)upBlk--;else if(++upC>=25){upC=0;setQL(QL-1);qHold=2;upBlk=60}}else upC=0}}
 renderer.xr.enabled=true;
 document.body.prepend(renderer.domElement);
 const scene=new T.Scene(),camera=new T.PerspectiveCamera(70,innerWidth/innerHeight,.1,700),rig=new T.Group();rig.position.y=1.6;rig.add(camera);scene.add(rig);
