@@ -36,7 +36,7 @@ jobs:
               im.save(f,quality=82,optimize=True)
           PY
           for f in www/escenas/*/*.mp3; do
-            ffmpeg -loglevel error -y -i "$f" $args /tmp/x.mp3 && mv /tmp/x.mp3 "$f"
+            ffmpeg -loglevel error -y -i "$f" -b:a 80k /tmp/x.mp3 && mv /tmp/x.mp3 "$f"
           done
           du -sh www www/escenas/*
       - name: Capacitor
