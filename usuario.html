@@ -95,7 +95,7 @@ body.papp #scr-usel,body.papp #scr-utrain,body.papp #scr-ufree,body.papp #ucnt{d
 <div id="m-free" hidden style="display:grid;gap:8px"><h2>Escena</h2><div class="r" id="m-scenes"></div><h2>Condición meteorológica (nivel de exposición)</h2><div class="lv" id="m-levels"></div></div>
 <div id="m-train" hidden style="display:grid;gap:8px"><h2>Usuario</h2><input id="t-user" type="text" list="t-users" placeholder="Nombre o código (nuevo o ya existente)" maxlength="40" autocomplete="off"><datalist id="t-users"></datalist>
 <h2>Escena y nivel de entrenamiento</h2><div id="t-grid" class="tg"></div></div>
-<details id="m-code"><summary>🔑 Desbloqueo para casa (app del usuario)</summary><div style="display:grid;gap:8px;margin-top:8px"><p class="small">Genera un código para que el usuario desbloquee niveles en su aplicación: se abren todos hasta el elegido (el 0 siempre está abierto). Un código nuevo sustituye al anterior, también para volver a bloquear.</p><input id="cd-user" type="text" placeholder="Nombre del usuario" maxlength="40" autocomplete="off"><select id="cd-lv"><option value="0">Solo el nivel 0</option><option value="1">Hasta el nivel 1</option><option value="2">Hasta el nivel 2</option><option value="3">Hasta el nivel 3</option><option value="4">Hasta el nivel 4</option><option value="5">Hasta el nivel 5</option><option value="6">Hasta el nivel 6</option><option value="7">Hasta el nivel 7</option></select><button id="cd-gen" class="pri">Generar código</button><div id="cd-out" style="font:700 20px monospace;text-align:center;user-select:all;word-break:break-all"></div><button id="cd-copy" hidden>Copiar código</button></div></details>
+<details id="m-code"><summary>🔑 Desbloqueo para casa (app del usuario)</summary><div style="display:grid;gap:8px;margin-top:8px"><p class="small">Genera un código de 6 cifras para que el usuario desbloquee niveles en su aplicación: se abren los tres escenarios del nivel elegido y todos los anteriores (el 0 siempre está abierto). Un código nuevo sustituye al anterior, también para volver a bloquear. Elige el nivel y genera un código nuevo cada vez.</p><select id="cd-lv"><option value="0">Solo el nivel 0</option><option value="1">Hasta el nivel 1</option><option value="2">Hasta el nivel 2</option><option value="3">Hasta el nivel 3</option><option value="4">Hasta el nivel 4</option><option value="5">Hasta el nivel 5</option><option value="6">Hasta el nivel 6</option><option value="7">Hasta el nivel 7</option></select><button id="cd-gen" class="pri">Generar código</button><div id="cd-out" style="font:700 20px monospace;text-align:center;user-select:all;word-break:break-all"></div><button id="cd-copy" hidden>Copiar código</button></div></details>
 <p id="m-link" class="small" style="text-align:center"></p><div class="startrow" id="m-start" hidden><button id="b-start" class="pri">Iniciar sesión</button></div>
 <details id="m-advw" open hidden><summary>Parámetros meteorológicos</summary><div id="m-adv" style="display:grid;gap:8px;margin-top:8px"></div></details>
 <div class="r"><button id="b-link">📱 Conectar móvil</button><button id="b-logs">📋 Cargar sesiones</button></div>
@@ -2634,7 +2634,7 @@ const b64=s=>{const b=atob(s),u=new Uint8Array(b.length);for(let i=0;i<b.length;
 
 /* ---- personas 3D (escena ciudad): figuras ancladas al suelo de la foto, con profundidad y clima ---- */
 const PPL={g:null,mats:[],state:"none",s:0,d:0,ph:0,wait:3,dir:1,key:"",fr:null,nb:0,nf:0,bones:null,sk:null,ocl:null,tab:null,len:0};
-const PPL_C=[-5.09996336e-05,3.23187245e-01,5.58002880e+02],PPL_X0=2385,PPL_X1=4023,PPL_SC=1.4125,
+const PPL_C=[-5.09996336e-05,3.23187245e-01,5.58002880e+02],PPL_X0=2385,PPL_X1=4023,PPL_SC=1.27125,
 /* postes/senales delante o junto a la acera: [x,fila base] sobre la imagen 4096x2048, ancho en px, alto en m */
 PPL_OCC=[[2391,1041,999,9],[2461,1038,1019,9],[2643,1061,1008,9],[3152,1075,1008,11],[3888,1040,1007,9],[4015,1038,999,9]];
 function pplDist(py){return 1.6/Math.tan((py-1024)/2048*Math.PI)}
@@ -2826,7 +2826,7 @@ function liveUI(){if(!proView)return;$("lv-chip").textContent=PSINGLE?"👁 Vist
 function tick(dt){acc+=dt;if(acc<.25)return;const d=acc;acc=0;if(!USER_WIN){syncUI(true);if(proView){renderSum();liveUI()}}
 if(USER_WIN){send({t:"hi",a:armed,s:stereo?1:0});if(!gyroOn&&0){}auto+=d;if(auto>.2){auto=0;}return}
 if(localMute&&performance.now()-uwSeen>4000){localMute=false;applyVol()}
-if(sess){if(!sess.paused)sess.s+=d;sess.max=Math.max(sess.max,ST.lvT);if(sess.tr){trPhase();if(!sess.rec&&sess.s>=600){sess.rec=1;saved=true;finishTrain(sess.tr)}}$("tim").textContent=fmt(sess.s);
+if(sess){if(sess.calm){sess.calm.t-=d;if(sess.calm.t<=0)calmEnd();else $("h-calm").textContent="▶ Reanudar ("+Math.ceil(sess.calm.t)+" s)"}if(!sess.paused)sess.s+=d;sess.max=Math.max(sess.max,ST.lvT);if(sess.tr){trPhase();if(!sess.rec&&sess.s>=600){sess.rec=1;saved=true;finishTrain(sess.tr)}}$("tim").textContent=fmt(sess.s);
 if(!sess.m5&&sess.s>=300){sess.m5=1;showMsg(M5);send({t:"msg",x:M5})}if(!sess.m10&&sess.s>=600){sess.m10=1;showMsg(M10);send({t:"msg",x:M10})}}}
 const KEY="clima360_sesiones",PWK="clima360_pw";
 const load=()=>{try{return JSON.parse(localStorage.getItem(KEY)||"[]")}catch(e){return[]}},store=a=>{try{localStorage.setItem(KEY,JSON.stringify(a))}catch(e){}};
@@ -2899,7 +2899,7 @@ $("cd-gen").onclick=genCode;$("cd-copy").onclick=async()=>{const t=$("cd-out").t
 $("b-logs").onclick=()=>go("logs");$("b-logs-back").onclick=()=>{if(LG.user){LG.user=null;renderLogs()}else go("menu")};
 function setLevel(l){ST.ov={rain:null,wind:null,bolt:null,fog:null};ST.lvT=l;ST.dist=Math.abs(l-ST.lv);ST.spd=0;syncUI();send(snapshot())}
 function setScene(i){ST.sc=i;faceStart();send(snapshot());syncUI()}
-const LVB=[];function levelButtons(el){el.innerHTML="";LV.forEach((l,i)=>{const b=document.createElement("button");b.textContent=i;b.onclick=()=>setLevel(i+1);b.dataset.l=i+1;el.append(b)})}
+const LVB=[];function levelButtons(el){el.innerHTML="";LV.forEach((l,i)=>{const b=document.createElement("button");b.textContent=i;b.onclick=()=>{if(sess&&sess.tr&&!APPU()){sess.tr.man=i+1;if(sess.calm)calmEnd(true);else trPhase()}else{if(sess&&sess.calm){sess.calm=null;$("h-calm").textContent="☀ Calma"}setLevel(i+1)}};b.dataset.l=i+1;el.append(b)})}
 function sceneButtons(el){el.innerHTML="";SCENES.forEach((s,i)=>{const b=document.createElement("button");b.textContent=s.name;b.dataset.s=i;b.onclick=()=>setScene(i);el.append(b)});}
 function sliders(el,pre){const L=[["g","Intensidad global",1,8,.01],["rain","Lluvia",0,1.3,.01],["wind","Viento",0,1.5,.01],["fog","Niebla",0,1.3,.01],["bolt","Rayos y truenos",0,1.5,.01]];
 el.innerHTML=L.map(([k,n,a,b,s])=>`<label class="sl">${n}<input type="range" id="${pre}${k}" min="${a}" max="${b}" step="${s}"><output id="${pre}${k}o"></output></label>`).join("");
@@ -2925,13 +2925,11 @@ function renderLoaded(){const el=$("m-loaded");if(!LOADED){el.hidden=true;return
 const free=all.filter(r=>r.mode==="free").sort((a,b)=>b.id-a.id),fd=free.filter(r=>r.dur>=GOAL);
 el.hidden=false;el.innerHTML=`<h2>Usuario cargado: ${esc(u)}</h2>`+(free.length?`<h2 style="font-size:15px">Sesiones libres</h2><div class="small">`+free.map(r=>`${new Date(r.date).toLocaleDateString("es-ES")} · ${esc(r.scene)} · nivel máx. ${Math.max(0,Math.round(r.max-1))} · ${fmt(r.dur)} · ${r.dur>=GOAL?"✔ completada":"incompleta"}`).join("<br>")+"</div>":"")+`<div class="r"><button id="ld-clear" class="linkb">Quitar usuario cargado</button></div>`;
 $("ld-clear").onclick=()=>{LOADED=null;$("t-user").value="";renderLoaded();if(MODE==="train")buildTrain(true)}}
-async function genCode(){const nm=uNorm($("cd-user").value),lv=+$("cd-lv").value;if(!nm){note("Escribe el nombre del usuario.");return}
-let C={};try{C=JSON.parse(localStorage.getItem("clima360_codes")||"{}")}catch(e){}const sq=(C[nm]||0)+1;let mac;try{mac=await cMac(nm,lv,sq)}catch(e){note("Este navegador no permite generar el código.");return}
-C[nm]=sq;try{localStorage.setItem("clima360_codes",JSON.stringify(C))}catch(e){}const code=nm+"-"+lv+"-"+sq+"-"+mac;$("cd-out").textContent=code;$("cd-copy").hidden=false}
+async function genCode(){const lv=+$("cd-lv").value;let C=0;try{C=+localStorage.getItem("clima360_codeseq")||0}catch(e){}const sq=C%99+1;let mac;try{mac=await cMac(lv,sq)}catch(e){note("Este navegador no permite generar el código.");return}
+try{localStorage.setItem("clima360_codeseq",String(sq))}catch(e){}const code=lv+String(sq).padStart(2,"0")+mac;$("cd-out").textContent=code;$("cd-copy").hidden=false}
 function loadUser(u){LOADED=u;MODE="train";$("t-user").value=u;go("menu")}
 $("b-logs-load").onclick=()=>{if(LG.user)loadUser(LG.user)};
-function buildMenu(){{const u=LOADED||($("t-user")&&$("t-user").value)||"";if(u&&!$("cd-user").value)$("cd-user").value=u}
-sceneButtons($("m-scenes"));levelButtons($("m-levels"));sliders($("m-adv"),"m-");syncUI();renderLoaded();setMode(MODE)}
+function buildMenu(){sceneButtons($("m-scenes"));levelButtons($("m-levels"));sliders($("m-adv"),"m-");syncUI();renderLoaded();setMode(MODE)}
 /* panel en sesión */
 $("panel").innerHTML=`<p id="x-tr" class="small" hidden></p><p id="x-link" class="small" hidden></p><h2 id="x-h1">Escena</h2><div class="r" id="x-sc"></div><h2 id="x-h2">Nivel</h2><div class="lv" id="x-lv"></div>
 <details id="x-slw"><summary>Parámetros meteorológicos</summary><div id="x-sl" style="display:grid;gap:6px;margin-top:8px"></div></details>
@@ -2946,7 +2944,7 @@ $("b-start").onclick=async()=>{let tr=null;if(!MODE)return;
 if(MODE==="train"){const u=canonUser($("t-user").value);if(!u){await modal("<p>Escribe el nombre de un usuario (nuevo o ya existente) para empezar el entrenamiento.</p>",[["Aceptar",1,"pri"]]);return}
 const dn=trainDone(u,SCENES[ST.sc].name),rep=dn.has(TL);tr={user:u,lv:TL,plan:TR[TL],ph:-1,rep}}
 if(matchMedia("(pointer:coarse)").matches&&!gyroOn)gyroToggle();await initAudio();sess={s:0,max:ST.lvT,m5:0,m10:0,tr,paused:false,rec:false };saved=false;$("tim").textContent="0:00";
-$("x-tr").hidden=!tr;$("x-sumw").hidden=!tr;$("x-sc").hidden=$("x-lv").hidden=$("x-slw").hidden=$("x-h1").hidden=$("x-h2").hidden=!!tr;$("h-calm").textContent="☀ Calma";
+$("x-tr").hidden=!tr;$("x-sumw").hidden=!tr;$("x-sc").hidden=$("x-slw").hidden=$("x-h1").hidden=!!tr;$("x-lv").hidden=$("x-h2").hidden=false;$("x-h2").textContent=tr?"Nivel de exposición (manual)":"Nivel";$("h-calm").textContent="☀ Calma";
 if(tr)trPhase();enterHud();syncUI()};
 async function finishTrain(tr){const ex={mode:"train",tl:tr.lv,dur:600,rep:!!tr.rep};
 const v=await modal("<h2>¿Cuánto malestar ha sentido durante este nivel?</h2><p class=\"small\">0 = ninguno · 10 = el máximo imaginable. Pregunta al usuario y marca su respuesta.</p>",[...Array.from({length:11},(_,i)=>[String(i),i]),["Omitir",null,"linkb"]]);
@@ -2954,12 +2952,14 @@ ex.dis=v;
 if(!tr.rep){const sug=v==null||v<=6;const r=await modal(`<h2>¿Dar el nivel ${tr.lv} por superado?</h2><p class="small">${v==null?"Sin valoración.":"Malestar declarado: "+v+"/10."} ${sug?"Con esta valoración se puede avanzar.":"La valoración es alta: puede convenir repetir el nivel."}</p>`,[["Sí, superado","y",sug?"pri":""],["No, repetir","n",sug?"":"pri"]]);ex.adv=r==="y"}
 pushRec(tr.user,ex);
 await modal("<p>Registro guardado.</p>"+(!tr.rep?(ex.adv?"<p>Nivel "+tr.lv+" superado.</p>":"<p>El nivel "+tr.lv+" queda pendiente.</p>"):"<p>Repetición registrada; no cambia el avance.</p>"),[["Aceptar",1,"pri"]])}
+const APPU=()=>typeof UAPP!=="undefined"&&UAPP;
 function trPhase(){if(!sess||!sess.tr||sess.paused)return;const pl=sess.tr.plan;let t=sess.s,i=0;for(;i<pl.length-1;i++){if(t<pl[i][1])break;t-=pl[i][1]}
-if(i!==sess.tr.ph){const first=sess.tr.ph===-1;sess.tr.ph=i;setLevel(pl[i][0]);if(first){ST.lv=ST.lvT;ST.dist=0}}
-$("x-tr").textContent=`Entrenamiento · Usuario: ${sess.tr.user} · Nivel ${sess.tr.lv} · fase ${i+1}/${pl.length} (nivel ${pl[i][0]-1})`+(sess.paused?" · EN PAUSA":"")}
+const want=sess.tr.man||pl[i][0];if(i!==sess.tr.ph||want!==sess.tr.ap){const first=sess.tr.ph===-1;sess.tr.ph=i;sess.tr.ap=want;setLevel(want);if(first){ST.lv=ST.lvT;ST.dist=0}}
+$("x-tr").textContent=`Entrenamiento · Usuario: ${sess.tr.user} · Nivel ${sess.tr.lv} · fase ${i+1}/${pl.length} (nivel ${pl[i][0]-1})`+(sess.tr.man?` · MANUAL: nivel ${sess.tr.man-1}`:"")+(sess.paused?" · EN PAUSA":"")}
 function setMute(v){muted=v;applyVol();$("h-mute").textContent=$("fab").textContent=v?"🔇 Activar sonido":"🔊 Silenciar";send(snapshot())}
 $("h-mute").onclick=$("fab").onclick=()=>setMute(!muted);
-$("h-calm").onclick=()=>{if(sess&&sess.tr){if(!sess.paused){sess.paused=true;setLevel(1);$("h-calm").textContent="▶ Reanudar";$("x-tr").textContent+=" · EN PAUSA"}else{sess.paused=false;sess.tr.ph=-2;$("h-calm").textContent="☀ Calma";trPhase()}}else setLevel(1)};
+function calmEnd(keepMan){const c=sess&&sess.calm;if(!c)return;sess.calm=null;$("h-calm").textContent="☀ Calma";if(sess.tr){sess.paused=false;sess.tr.ph=-2;trPhase()}else setLevel(c.back)}
+$("h-calm").onclick=()=>{if(!sess){setLevel(1);return}if(sess.calm){calmEnd();return}sess.calm={t:60,back:ST.lvT};if(sess.tr){sess.paused=true;$("x-tr").textContent+=" · CALMA"}setLevel(1);$("h-calm").textContent="▶ Reanudar ("+60+" s)"}
 async function endSession(){if(sess&&sess.tr){if(!sess.rec&&sess.s>5){const r=await modal("<h2>¿Salir del entrenamiento?</h2><p class=\"small\">Aún no se han completado los 10 minutos. La sesión quedará guardada como «Pendiente» y el nivel no se dará por superado.</p>",[["Salir","y","dan"],["Seguir","c"]]);if(r!=="y")return false;pushRec(sess.tr.user,{mode:"train",tl:sess.tr.lv})}sess=null;return true}
 if(sess&&!saved&&sess.s>5){const r=await modal("<h2>¿Guardar el registro de esta sesión?</h2>",[["Sí","y","pri"],["No","n"],["Cancelar","c"]]);if(r==="c")return false;if(r==="y"&&!(await saveRecord()))return false}sess=null;return true}
 $("h-back").onclick=async()=>{if(await endSession()){setLevel(1);go("menu")}};
@@ -3002,18 +3002,17 @@ const uSave=()=>{try{localStorage.setItem(UPK,JSON.stringify(UL))}catch(e){}};
 const uOpen=L=>L===0||L<=UL.lv;
 const uNorm=x=>String(x||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toUpperCase().replace(/[^A-Z0-9]/g,"");
 const USECRET="E360-2027-v1-k7Q2mZ9xR4";
-async function cMac(name,lv,seq){const k=await crypto.subtle.importKey("raw",new TextEncoder().encode(USECRET),{name:"HMAC",hash:"SHA-256"},false,["sign"]);
-const sg=new Uint8Array(await crypto.subtle.sign("HMAC",k,new TextEncoder().encode(name+"|"+lv+"|"+seq)));const A="ABCDEFGHJKMNPQRSTUVWXYZ23456789";let n=((sg[0]<<24)|(sg[1]<<16)|(sg[2]<<8)|sg[3])>>>0,o="";for(let i=0;i<6;i++){o+=A[n%31];n=Math.floor(n/31)}return o}
-function uStat(){const e=$("u-stat");if(!e)return;e.textContent=UL.n?("Usuario: "+UL.n+" · Niveles abiertos: del 0 al "+UL.lv):"Aún no has introducido ningún código. Solo está abierto el nivel 0."}
-async function uCodeEnter(){let v="";const pr=modal('<h2>🔑 Código de desbloqueo</h2><p class="small">Escribe (o pega) el código que te ha enviado tu terapeuta.</p><input id="ucode" type="text" autocapitalize="characters" autocomplete="off" spellcheck="false" style="width:100%;padding:12px;font-size:18px;text-align:center;box-sizing:border-box" placeholder="NOMBRE-3-1-ABC123">',[["Aceptar","ok","pri"],["Cancelar","c"]]);
+async function cMac(lv,seq){const k=await crypto.subtle.importKey("raw",new TextEncoder().encode(USECRET),{name:"HMAC",hash:"SHA-256"},false,["sign"]);
+const sg=new Uint8Array(await crypto.subtle.sign("HMAC",k,new TextEncoder().encode(lv+"|"+seq)));return String(((sg[0]<<16)|(sg[1]<<8)|sg[2])%1000).padStart(3,"0")}
+function uStat(){const e=$("u-stat");if(!e)return;e.textContent=UL.lv>0?("Niveles abiertos: del 0 al "+UL.lv):"Aún no has introducido ningún código. Solo está abierto el nivel 0."}
+async function uCodeEnter(){let v="";const pr=modal('<h2>🔑 Código de desbloqueo</h2><p class="small">Escribe el código de 6 cifras que te ha enviado tu terapeuta.</p><input id="ucode" type="text" inputmode="numeric" maxlength="6" autocomplete="off" style="width:100%;padding:12px;font-size:24px;letter-spacing:6px;text-align:center;box-sizing:border-box" placeholder="000000">',[["Aceptar","ok","pri"],["Cancelar","c"]]);
 setTimeout(()=>{const e=$("ucode");if(e){e.oninput=()=>{v=e.value};e.focus()}},60);const r=await pr;if(r!=="ok")return;
-const p=String(v).trim().toUpperCase().replace(/\s+/g,"").split("-");const bad=m=>modal("<h2>Código no válido</h2><p class=\"small\">"+m+"</p>",[["Aceptar",1,"pri"]]);
-if(p.length!==4||!/^[0-7]$/.test(p[1])||!/^\d{1,3}$/.test(p[2]))return bad("Revisa que lo has escrito tal cual te lo enviaron.");
-const nm=p[0],lv=+p[1],sq=+p[2];let ok=false;try{ok=(await cMac(nm,lv,sq))===p[3]}catch(e){return bad("Este dispositivo no permite comprobar el código.")}
-if(!ok)return bad("El código no es correcto. Revisa que lo has escrito tal cual te lo enviaron.");
-if(UL.n&&UL.n!==nm)return bad("Este código es de otro usuario.");
-if(UL.n===nm&&sq<UL.s)return bad("Este código es antiguo: ya has introducido uno más reciente.");
-UL={n:nm,lv,s:sq};uSave();uStat();await modal("<h2>¡Listo!</h2><p>"+(lv>0?"Ya puedes practicar hasta el <b>nivel "+lv+"</b>.":"Por ahora solo está abierto el <b>nivel 0</b>.")+"</p>",[["Aceptar",1,"pri"]])}
+const c=String(v).replace(/\D/g,"");const bad=m=>modal("<h2>Código no válido</h2><p class=\"small\">"+m+"</p>",[["Aceptar",1,"pri"]]);
+if(c.length!==6||+c[0]>7)return bad("Revisa que has escrito las 6 cifras.");
+const lv=+c[0],sq=+c.slice(1,3);let ok=false;try{ok=(await cMac(lv,sq))===c.slice(3)}catch(e){return bad("Este dispositivo no permite comprobar el código.")}
+if(!ok)return bad("El código no es correcto. Revisa que has escrito las 6 cifras.");
+if(UL.lv>0||UL.s>0){const d=(sq-UL.s+100)%100;if(d===0||d>50)return bad("Este código es antiguo: ya has introducido uno más reciente.")}
+UL={n:"",lv,s:sq};uSave();uStat();await modal("<h2>¡Listo!</h2><p>"+(lv>0?"Ya puedes practicar hasta el <b>nivel "+lv+"</b>.":"Por ahora solo está abierto el <b>nivel 0</b>.")+"</p>",[["Aceptar",1,"pri"]])}
 function uFs(){const d=document.documentElement;try{if(!document.fullscreenElement&&d.requestFullscreen)d.requestFullscreen().catch(()=>{})}catch(e){}try{if(screen.orientation&&screen.orientation.lock)screen.orientation.lock("landscape").catch(()=>{})}catch(e){}}
 function uRenderFree(){const el=$("u-flist");el.innerHTML="";const hd=document.createElement("div");hd.className="ufr";hd.innerHTML="<span></span>"+[0,1,2,3,4,5,6,7].map(n=>`<span style="text-align:center;font-size:12px;opacity:.7">${n}</span>`).join("");el.append(hd);
 UORD.forEach(id=>{const r=document.createElement("div");r.className="ufr";r.innerHTML=`<span>${UICON[id]} ${sname(id)}</span>`;
@@ -3047,6 +3046,6 @@ $("uw-go").onclick=()=>{wakeOn();armed=true;initAudio();musicStart();$("uw").sty
 if(USER_WIN){document.getElementById("scr-intro").hidden=true}
 if((UAPP||USER_WIN)&&matchMedia("(pointer:coarse)").matches)document.body.classList.add("rot");
 keepTex(0,0,0);buildMenu();resize();
-window.__dbg={cMac,mus,um:()=>({uvol,mg:!!mg,mvol,stereo,userLive,armed}),Y:(y,p)=>{yaw=y;pitch=p},S:()=>sess,aim:()=>{yaw=Math.atan2(-U.bd.value.x,-U.bd.value.z);pitch=.45},ST,P,setLevel,go,enterHud,strike,freeze:(on)=>{frozen=on;if(on){flash=1;pulses=[];bm.forEach((m,i)=>m.uniforms.op.value=BO[i]);bolt.visible=true}}};
+window.__dbg={cMac,genCode,mus,um:()=>({uvol,mg:!!mg,mvol,stereo,userLive,armed}),Y:(y,p)=>{yaw=y;pitch=p},S:()=>sess,aim:()=>{yaw=Math.atan2(-U.bd.value.x,-U.bd.value.z);pitch=.45},ST,P,setLevel,go,enterHud,strike,freeze:(on)=>{frozen=on;if(on){flash=1;pulses=[];bm.forEach((m,i)=>m.uniforms.op.value=BO[i]);bolt.visible=true}}};
 })();
 </script></body></html>
