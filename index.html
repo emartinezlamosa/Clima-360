@@ -2448,7 +2448,7 @@ addEventListener("error",e=>show("Error: "+e.message+" ("+(e.lineno||"?")+")"));
 window.__showErr=show})();
 const USER_WIN=/^#u/.test(location.hash),UCODE=((location.hash.match(/^#u=(\d{4,8})/))||[])[1];if(USER_WIN)document.body.classList.add("usr");
 /* ====== Escenas y niveles ====== */
-const SCENES=[{id:"campo",nf:true,name:"Campo",dir:"escenas/campo/",imgs:[0,0,0,0,0,0,0]},{id:"ciudad",name:"Ciudad",dir:"escenas/ciudad/",imgs:[0,0,0,0,0,0,0],city:true,rv:true,mk:"nocharcos.png"},{id:"arbol",nf:true,am:true,name:"Casa del árbol",dir:"escenas/arbol/",imgs:[0,0,0,0,0,0,0]},{id:"interior",name:"Interior",dir:"escenas/interior/",imgs:[0,0,0,0,0,0,0],inr:true,mk:"nocharcos.png"}];
+const SCENES=[{id:"campo",nf:true,name:"Campo",dir:"escenas/campo/",imgs:[0,0,0,0,0,0,0]},{id:"ciudad",name:"Ciudad",dir:"escenas/ciudad/",imgs:[0,0,0,0,0,0,0],city:true,rv:true,mk:"nocharcos.png"},{id:"interior",name:"Interior",dir:"escenas/interior/",imgs:[0,0,0,0,0,0,0],inr:true,mk:"nocharcos.png"}];
 const LV=[ /* rain,wind,bolt,splash,drizzle  (niveles 1..8) */
 {n:"Buen tiempo",rain:0,wind:.05,bolt:0,spl:0,fog:0},{n:"Nubes",rain:0,wind:.1,bolt:0,spl:0,fog:0.03},{n:"Cielo cubierto",rain:0,wind:.2,bolt:0,spl:0,fog:0.14},
 {n:"Llovizna",rain:.14,wind:.25,bolt:0,spl:0,fog:0.28},{n:"Lluvia",rain:.5,wind:.4,bolt:0,spl:.45,fog:0.42},{n:"Lluvia densa",rain:.8,wind:.55,bolt:0,spl:.75,fog:0.58},
@@ -2731,14 +2731,14 @@ const inScene=hud||userGo;document.body.classList.toggle("menu",!inScene);ambMul
 {const tv=inScene?0:.45;mvol=cl(mvol+(tv-mvol)*(1-Math.exp(-dt/(inScene?1.5:1.2))),0,1);if(USER_WIN){if(mg)mg.gain.value=mvol*uvol}else mus.volume=mvol;
 if(inScene&&mvol<.01&&!mus.paused)mus.pause();else if(!inScene&&mus.paused&&musOn)mus.play().catch(()=>{})}
 if(AC){const a=AC.currentTime,cid=SCENES[ST.sc]?(SCENES[ST.sc].b||SCENES[ST.sc].id):"campo";if(cid!=="campo"&&!SSND[cid])loadSceneSnd(ST.sc);
-const isI=!!(SCENES[ST.sc]&&SCENES[ST.sc].inr);for(let i=0;i<5;i++)ag[i]&&ag[i].gain.setTargetAtTime((isI||(i===0&&cid!=="campo"&&!(SCENES[ST.sc]&&SCENES[ST.sc].am))?0:rowAt(ST.lv,k=>NAT[k][i]))*ambMul,a,.25);
+const isI=!!(SCENES[ST.sc]&&SCENES[ST.sc].inr);for(let i=0;i<5;i++)ag[i]&&ag[i].gain.setTargetAtTime((isI||(i===0&&cid!=="campo")?0:rowAt(ST.lv,k=>NAT[k][i]))*ambMul,a,.25);
 const wgn=p.wind<=.2?0:cl((p.wind-.2)/.05)*(.1+.9*cl((p.wind-.25)/1.15)),rgn=p.rain<.02?0:1.5*(.1+.9*Math.pow(cl(p.rain/1.25),.9));
-for(const id in SSND){const S=SSND[id],on=id===cid;S.g&&S.g.gain.setTargetAtTime((on?(isI?1:(SCENES[ST.sc]&&SCENES[ST.sc].am)?rowAt(ST.lv,k=>NAT[k][0]):cl(4-ST.lv)):0)*ambMul,a,.6);S.w&&S.w.gain.setTargetAtTime((on?wgn:0)*ambMul,a,.8);S.r&&S.r.gain.setTargetAtTime((on?rgn:0)*ambMul,a,.8)}}
+for(const id in SSND){const S=SSND[id],on=id===cid;S.g&&S.g.gain.setTargetAtTime((on?(isI?1:cl(4-ST.lv)):0)*ambMul,a,.6);S.w&&S.w.gain.setTargetAtTime((on?wgn:0)*ambMul,a,.8);S.r&&S.r.gain.setTargetAtTime((on?rgn:0)*ambMul,a,.8)}}
 }
 /* ====== Mirada ====== */
 let PSINGLE=false;try{PSINGLE=localStorage.getItem("clima360_pview")==="1"}catch(e){}
 let proView=false,tq=new T.Quaternion(),lastLook=0,uArmed=false;
-const Y0={arbol:1.5708,campo:5.4,ciudad:.85,interior:2.74};let yaw=1.26,pitch=0,gyroOn=false,gy=null,a0=null,stereo=false,ml=false;
+const Y0={campo:5.4,ciudad:.85,interior:2.74};let yaw=1.26,pitch=0,gyroOn=false,gy=null,a0=null,stereo=false,ml=false;
 const zee=new T.Vector3(0,0,1),q0=new T.Quaternion(),q1=new T.Quaternion(-Math.sqrt(.5),0,0,Math.sqrt(.5)),eu=new T.Euler(),qg=new T.Quaternion(),qy=new T.Quaternion(),up=new T.Vector3(0,1,0);
 addEventListener("deviceorientation",e=>{if(e.alpha==null)return;gy=e;if(a0==null)a0=e.alpha});
 function faceStart(){const sc=SCENES[ST.sc];yaw=Y0[(sc&&sc.id)]!=null?Y0[sc.id]:1.26;pitch=0;if(gy)a0=gy.alpha}
@@ -2995,7 +2995,7 @@ dy-=dz(ax[2]||0)*sp*1.5;dp-=dz(ax[3]||0)*sp*1.5;if(!USER_WIN){ed(12,()=>step(1))
 yaw+=dy;pitch=cl(pitch+dp,-1.4,1.4)}
 
 /* ====== Aplicación del usuario ====== */
-const UPK="clima360_usuario_desbloqueo",UORD=["interior","ciudad","campo","arbol"],UICON={interior:"🏠",ciudad:"🏙",campo:"🌿",arbol:"🌳"};
+const UPK="clima360_usuario_desbloqueo",UORD=["interior","ciudad","campo"],UICON={interior:"🏠",ciudad:"🏙",campo:"🌿"};
 const uIdx=id=>SCENES.findIndex(x=>x.id===id),sname=id=>SCENES[uIdx(id)].name;
 let UL={n:"",lv:0,s:0};try{const x=JSON.parse(localStorage.getItem(UPK)||"null");if(x&&typeof x.lv==="number")UL=x}catch(e){}
 if(UAPP&&/reset/.test(location.hash)){UL={n:"",lv:0,s:0};try{localStorage.removeItem(UPK)}catch(e){}}
