@@ -110,14 +110,13 @@ body.papp #scr-usel,body.papp #scr-utrain,body.papp #scr-ufree,body.papp #ucnt{d
 <p id="lg-n" class="small"></p>
 <div class="r"><button id="b-logs-back">← Volver</button><button id="b-logs-load" class="pri" hidden>✔ Cargar este usuario en «Preparar sesión»</button><button id="lg-csv">⬇ Exportar CSV</button></div></div></div>
 
-<div id="scr-usel" class="scr" hidden><div class="p ubig"><h1>Práctica libre</h1>
-<p id="u-stat" class="small" style="text-align:center"></p>
+<div id="scr-usel" class="scr" hidden><div class="p ubig"><h1>Tu entrenamiento en casa</h1>
 <button id="u-free" class="utile pri"><span class="ue">🌦</span><span><b>Empezar a practicar</b><small>Elige escenario y nivel</small></span></button>
-<button id="u-code" class="utile"><span class="ue">🔑</span><span><b>Introducir código</b><small>Para desbloquear los niveles que te indique tu terapeuta</small></span></button>
+<button id="u-code" class="utile"><span class="ue">🔑</span><span><b>Introducir código</b><small>Para desbloquear niveles</small></span></button>
 <p class="small" style="text-align:center">Para que nada te moleste, activa el modo «No molestar» de tu móvil antes de empezar.</p>
 <div id="u-instw" hidden style="display:grid;gap:6px;justify-items:center"><button id="u-inst" hidden>📲 Añadir icono a la pantalla de inicio</button><p id="u-insth" class="small" style="text-align:center;margin:0"></p></div>
-<div class="r"><button id="u-home">← Inicio</button><button id="u-forget" class="linkb">Cambiar de usuario</button><button id="u-quit" class="dan">Salir del programa</button></div></div></div>
-<div id="scr-ufree" class="scr full" hidden><div class="p ubig"><h1>🌦 Práctica libre</h1><p class="small">El nivel 0 está siempre disponible. Los demás los desbloquea tu terapeuta. 🔒 = todavía bloqueado.</p><div id="u-flist" class="ulist"></div><div class="r"><button id="u-fback">← Volver</button></div></div></div>
+<div class="r"><button id="u-quit" class="dan">Salir del programa</button></div></div></div>
+<div id="scr-ufree" class="scr full" hidden><div class="p ubig"><h1>🌦 Tu entrenamiento en casa</h1><div id="u-flist" class="ulist"></div><div class="r"><button id="u-fback">← Volver</button></div></div></div>
 <div id="ucnt" hidden><div class="p"><p class="ct1">La escena se iniciará en unos segundos</p><div class="spin"></div><p class="ct3">Coloca el teléfono móvil en el dispositivo.</p><button id="ucx" class="linkb">Cancelar</button></div></div>
 <div id="turn"><div><p style="font-size:42px;margin:0">📱↻</p><p>Gira el móvil a horizontal</p></div></div>
 <div id="top" hidden>
@@ -3006,7 +3005,7 @@ const USECRET="E360-2027-v1-k7Q2mZ9xR4";
 async function cMac(lv,seq){const k=await crypto.subtle.importKey("raw",new TextEncoder().encode(USECRET),{name:"HMAC",hash:"SHA-256"},false,["sign"]);
 const sg=new Uint8Array(await crypto.subtle.sign("HMAC",k,new TextEncoder().encode(lv+"|"+seq)));return String(((sg[0]<<16)|(sg[1]<<8)|sg[2])%1000).padStart(3,"0")}
 function uStat(){const e=$("u-stat");if(!e)return;e.textContent=UL.lv>0?("Niveles abiertos: del 0 al "+UL.lv):"Aún no has introducido ningún código. Solo está abierto el nivel 0."}
-async function uCodeEnter(){let v="";const pr=modal('<h2>🔑 Código de desbloqueo</h2><p class="small">Escribe el código de 6 cifras que te ha enviado tu terapeuta.</p><input id="ucode" type="text" inputmode="numeric" maxlength="6" autocomplete="off" style="width:100%;padding:12px;font-size:24px;letter-spacing:6px;text-align:center;box-sizing:border-box" placeholder="000000">',[["Aceptar","ok","pri"],["Cancelar","c"]]);
+async function uCodeEnter(){let v="";const pr=modal('<h2>🔑 Código de desbloqueo</h2><p class="small">Escribe el código de 6 cifras que has recibido.</p><input id="ucode" type="text" inputmode="numeric" maxlength="6" autocomplete="off" style="width:100%;padding:12px;font-size:24px;letter-spacing:6px;text-align:center;box-sizing:border-box" placeholder="000000">',[["Aceptar","ok","pri"],["Cancelar","c"]]);
 setTimeout(()=>{const e=$("ucode");if(e){e.oninput=()=>{v=e.value};e.focus()}},60);const r=await pr;if(r!=="ok")return;
 const c=String(v).replace(/\D/g,"");const bad=m=>modal("<h2>Código no válido</h2><p class=\"small\">"+m+"</p>",[["Aceptar",1,"pri"]]);
 if(c.length!==6||+c[0]>7)return bad("Revisa que has escrito las 6 cifras.");
@@ -3034,7 +3033,7 @@ let dip=null;const standalone=matchMedia("(display-mode: standalone)").matches||
 if(UAPP&&!standalone&&!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform())&&matchMedia("(pointer:coarse)").matches){$("u-instw").hidden=false;$("u-insth").textContent=/iphone|ipad|ipod/i.test(navigator.userAgent)?"Para tener el icono: pulsa Compartir (□↑) en Safari y elige «Añadir a pantalla de inicio».":"Para tener el icono: menú ⋮ del navegador → «Instalar aplicación» o «Añadir a pantalla de inicio»."}
 addEventListener("beforeinstallprompt",e=>{e.preventDefault();dip=e;if(UAPP){$("u-instw").hidden=false;$("u-inst").hidden=false}});
 $("u-inst").onclick=async()=>{if(!dip)return;dip.prompt();try{await dip.userChoice}catch(e){}dip=null;$("u-inst").hidden=true};
-$("u-free").onclick=()=>go("ufree");$("u-code").onclick=uCodeEnter;$("u-fback").onclick=()=>go("usel");$("u-forget").onclick=async()=>{if(await modal("<h2>¿Cambiar de usuario?</h2><p class=\"small\">Se borrará el código introducido en este móvil y solo quedará abierto el nivel 0.</p>",[["Borrar","y","dan"],["Cancelar","c"]])==="y"){UL={n:"",lv:0,s:0};uSave();uStat()}};$("u-home").onclick=()=>go("intro");$("u-quit").onclick=()=>doExit("quit");
+$("u-free").onclick=()=>go("ufree");$("u-code").onclick=uCodeEnter;$("u-fback").onclick=()=>go("usel");$("u-quit").onclick=()=>doExit("quit");
 /* ====== Arranque ====== */
 let wl=null,nsVid=null;
 async function wakeOn(){try{if(navigator.wakeLock){wl=await navigator.wakeLock.request("screen");wl.addEventListener("release",()=>{wl=null})}}catch(e){wl=null}
