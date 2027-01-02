@@ -2703,7 +2703,8 @@ PPL.ocl.visible=any;PPL.ocl.position.set(rig.position.x,0,rig.position.z)}
 function loopBuf(b,xs){const X=Math.floor(xs*b.sampleRate),n=b.length-X,o=AC.createBuffer(b.numberOfChannels,n,b.sampleRate);
 for(let c=0;c<b.numberOfChannels;c++){const s=b.getChannelData(c),d=o.getChannelData(c);d.set(s.subarray(0,n));for(let i=0;i<X;i++){const f=i/X*Math.PI/2;d[i]=s[i]*Math.sin(f)+s[n+i]*Math.cos(f)}}return o}
 const SSND={};async function loadSceneSnd(i){const sc=SCENES[i];if(!sc||(sc.b||sc.id)==="campo"||SSND[sc.id]||!AC)return;SSND[sc.id]={g:null};
-const ld=async f=>{const r=await fetch(sc.dir+f);const ab=await r.arrayBuffer();const b=await new Promise((ok,no)=>AC.decodeAudioData(ab,ok,no));const s=AC.createBufferSource(),g=AC.createGain();s.buffer=loopBuf(b,1.5);s.loop=true;g.gain.value=0;s.connect(g).connect(out);s.start();return g};
+const ld=async f=>{const r=await fetch(sc.dir+f);const ab=await r.arrayBuffer();const b=await new Promise((ok,no)=>AC.decodeAudioData(ab,ok,no));const s=AC.createBufferSource(),g=AC.createGain();s.buffer=loopBuf(b,1.5);s.loop=true;g.gain.value=0;
+if(f==="ambiente.mp3"&&sc.inr){const l1=AC.createBiquadFilter(),l2=AC.createBiquadFilter(),mk=AC.createGain();l1.type=l2.type="lowpass";l1.frequency.value=850;l1.Q.value=.6;l2.frequency.value=1100;l2.Q.value=.5;mk.gain.value=1.3;s.connect(l1).connect(l2).connect(mk).connect(g)}else s.connect(g);g.connect(out);s.start();return g};
 try{SSND[sc.id].g=await ld("ambiente.mp3")}catch(e){delete SSND[sc.id];return}
 if(sc.inr){try{SSND[sc.id].w=await ld("viento.mp3")}catch(e){}try{SSND[sc.id].r=await ld("lluvia.mp3")}catch(e){}}}
 async function initAudio(){if(AC){AC.resume();return}
@@ -2824,7 +2825,7 @@ function liveUI(){if(!proView)return;$("lv-chip").textContent=PSINGLE?"👁 Vist
 function tick(dt){acc+=dt;if(acc<.25)return;const d=acc;acc=0;if(!USER_WIN){syncUI(true);if(proView){renderSum();liveUI()}}
 if(USER_WIN){send({t:"hi",a:armed,s:stereo?1:0});if(!gyroOn&&0){}auto+=d;if(auto>.2){auto=0;}return}
 if(localMute&&performance.now()-uwSeen>4000){localMute=false;applyVol()}
-if(sess){if(!sess.paused)sess.s+=d;sess.max=Math.max(sess.max,ST.lvT);{const f=sess.intro?.4:1;if(f!==introF){introF=f;applyVol()}}if(sess.intro)introTick(d);if(sess.tr){trPhase();if(!sess.rec&&sess.s>=600){sess.rec=1;saved=true;finishTrain(sess.tr)}}$("tim").textContent=fmt(sess.s);
+if(sess){if(!sess.paused)sess.s+=d;sess.max=Math.max(sess.max,ST.lvT);{const f=sess.intro?(SCENES[ST.sc]&&SCENES[ST.sc].id==="ciudad"?.18:.3):1;if(f!==introF){introF=f;applyVol()}}if(sess.intro)introTick(d);if(sess.tr){trPhase();if(!sess.rec&&sess.s>=600){sess.rec=1;saved=true;finishTrain(sess.tr)}}$("tim").textContent=fmt(sess.s);
 if(!sess.m5&&sess.s>=300){sess.m5=1;showMsg(M5);send({t:"msg",x:M5})}if(!sess.m10&&sess.s>=600){sess.m10=1;showMsg(M10);send({t:"msg",x:M10})}}}
 const KEY="clima360_sesiones",PWK="clima360_pw";
 const load=()=>{try{return JSON.parse(localStorage.getItem(KEY)||"[]")}catch(e){return[]}},store=a=>{try{localStorage.setItem(KEY,JSON.stringify(a))}catch(e){}};
