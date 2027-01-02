@@ -2447,7 +2447,7 @@ addEventListener("error",e=>show("Error: "+e.message+" ("+(e.lineno||"?")+")"));
 window.__showErr=show})();
 const USER_WIN=/^#u/.test(location.hash),UCODE=((location.hash.match(/^#u=(\d{4,8})/))||[])[1];if(USER_WIN)document.body.classList.add("usr");
 /* ====== Escenas y niveles ====== */
-const SCENES=[{id:"campo",nf:true,name:"Campo",dir:"escenas/campo/",imgs:[0,0,0,0,0,0,0]},{id:"ciudad",name:"Ciudad",dir:"escenas/ciudad/",imgs:[0,0,0,0,0,0,0],city:true,rv:true,mk:"nocharcos.png"},{id:"interior",name:"Interior",dir:"escenas/interior/",imgs:[0,0,0,0,0,0,0],inr:true,mk:"nocharcos.png"}];
+const SCENES=[{id:"campo",nf:true,name:"Campo",dir:"escenas/campo/",imgs:[0,0,0,0,0,0,0]},{id:"ciudad",name:"Ciudad",dir:"escenas/ciudad/",imgs:[0,0,0,0,0,0,0],city:true,rv:true,mk:"nocharcos.png"},{id:"interior",name:"Habitación",dir:"escenas/interior/",imgs:[0,0,0,0,0,0,0],inr:true,mk:"nocharcos.png"}];
 const LV=[ /* rain,wind,bolt,splash,drizzle  (niveles 1..8) */
 {n:"Buen tiempo",rain:0,wind:.05,bolt:0,spl:0,fog:0},{n:"Nubes",rain:0,wind:.1,bolt:0,spl:0,fog:0.03},{n:"Cielo cubierto",rain:0,wind:.2,bolt:0,spl:0,fog:0.14},
 {n:"Llovizna",rain:.14,wind:.25,bolt:0,spl:0,fog:0.28},{n:"Lluvia",rain:.5,wind:.4,bolt:0,spl:.45,fog:0.42},{n:"Lluvia densa",rain:.8,wind:.55,bolt:0,spl:.75,fog:0.58},
@@ -2799,12 +2799,12 @@ peer.on("open",()=>fin(PCODE));
 peer.on("error",e=>{if(e.type==="unavailable-id"){try{peer.destroy()}catch(x){}tryId()}else{if(!done)PCODE=null;fin(null)}});
 peer.on("connection",c=>{conns.push(c);c.on("open",()=>{updLink();try{c.send(snapshot())}catch(x){}});c.on("data",onmsg);const rm=()=>{conns=conns.filter(x=>x!==c);updLink()};c.on("close",rm);c.on("error",rm)});
 peer.on("disconnected",()=>{try{peer.reconnect()}catch(x){}})};tryId()})}
-async function linkDialog(){const pr0=hostStart();const pr=modal('<h2>Conectar móvil</h2><div id="lk-body" class="small">Preparando el enlace…</div>',[["Cerrar",null]]);const code=await pr0;const b=$("lk-body");if(!b)return;
-if(!code){b.innerHTML="No se pudo contactar con el servicio de emparejamiento. Revisa la conexión a internet e inténtalo de nuevo.";return}
+async function linkDialog(btn){const pr0=hostStart();const pr=modal('<h2>Conectar móvil</h2><div id="lk-body" class="small">Preparando el enlace…</div>',[[typeof btn==="string"?btn:"Cerrar",null]]);const code=await pr0;const b=$("lk-body");if(!b){await pr;return}
+if(!code){b.innerHTML="No se pudo contactar con el servicio de emparejamiento. Revisa la conexión a internet e inténtalo de nuevo.";await pr;return}
 const web=/^https?:/.test(location.protocol),url=location.href.split("#")[0]+"#u="+code;let qr="";
 if(web){try{const q=qrcode(0,"M");q.addData(url);q.make();qr='<div style="background:#fff;padding:6px;display:inline-block;border-radius:8px;margin:8px 0">'+q.createSvgTag({cellSize:4,margin:1,scalable:true}).replace("<svg",'<svg style="width:170px;height:170px"')+'</div>'}catch(e){}}
 b.innerHTML=`<p>En el móvil abre la app, pulsa <b>Usuario</b> e introduce este código:</p><div style="font-size:40px;font-weight:700;letter-spacing:.18em;margin:6px 0">${code}</div>${qr?"<p>O escanea este QR:</p>"+qr:"<p>(Abre la app desde su enlace en internet para que salga el QR.)</p>"}<p id="lk-st" style="font-weight:600"></p>`;updLink();await pr}
-$("b-link").onclick=linkDialog;
+$("b-link").onclick=()=>linkDialog();
 let uConn=null,uTry=0;
 function userSt(t){const e=$("uw-st");if(e)e.textContent=t}
 function userConnect(code){userSt("Conectando…");if(peer&&!peer.destroyed)try{peer.destroy()}catch(e){}
@@ -2829,7 +2829,7 @@ if(localMute&&performance.now()-uwSeen>4000){localMute=false;applyVol()}
 if(sess){if(sess.calm){sess.calm.t-=d;if(sess.calm.t<=0)calmEnd();else $("h-calm").textContent="▶ Reanudar ("+Math.ceil(sess.calm.t)+" s)"}if(!sess.paused)sess.s+=d;sess.max=Math.max(sess.max,ST.lvT);if(sess.tr){trPhase();if(!sess.rec&&sess.s>=600){sess.rec=1;saved=true;finishTrain(sess.tr)}}$("tim").textContent=fmt(sess.s);
 if(!sess.m5&&sess.s>=300){sess.m5=1;showMsg(M5);send({t:"msg",x:M5})}if(!sess.m10&&sess.s>=600){sess.m10=1;showMsg(M10);send({t:"msg",x:M10})}}}
 const KEY="clima360_sesiones",PWK="clima360_pw";
-const load=()=>{try{return JSON.parse(localStorage.getItem(KEY)||"[]")}catch(e){return[]}},store=a=>{try{localStorage.setItem(KEY,JSON.stringify(a))}catch(e){}};
+const load=()=>{try{return JSON.parse(localStorage.getItem(KEY)||"[]").map(r=>(r&&r.scene==="Interior")?{...r,scene:"Habitación"}:r)}catch(e){return[]}},store=a=>{try{localStorage.setItem(KEY,JSON.stringify(a))}catch(e){}};
 function modal(html,btns){return new Promise(res=>{const m=$("modal");m.innerHTML=`<div class="p">${html}<div class="r" id="mb"></div></div>`;m.hidden=false;
 btns.forEach(([t,v,c])=>{const b=document.createElement("button");b.textContent=t;if(c)b.className=c;b.onclick=()=>{const i=m.querySelector("input");const val=i?i.value:null;m.hidden=true;m.innerHTML="";res(v===true?val:v)};m.querySelector("#mb").append(b)});
 const i=m.querySelector("input");if(i)i.focus()})}
@@ -2938,11 +2938,12 @@ $("panel").innerHTML=`<p id="x-tr" class="small" hidden></p><p id="x-link" class
 <div id="x-sumw"><h2>Resumen de escenas</h2><div id="sum"></div><p class="small">Verde = completada · Amarillo = en curso · Gris = todavía no realizada.</p></div>`;
 sceneButtons($("x-sc"));levelButtons($("x-lv"));sliders($("x-sl"),"x-");
 $("x-vol").value=ST.vol;$("x-vol").oninput=e=>{ST.vol=+e.target.value;$("x-volo").textContent=Math.round(ST.vol*100)+"%";applyVol();send(snapshot())};$("x-volo").textContent=Math.round(ST.vol*100)+"%";
-$("x-save").onclick=saveRecord;$("x-linkb").onclick=linkDialog;
+$("x-save").onclick=saveRecord;$("x-linkb").onclick=()=>linkDialog();
 const viewTxt=()=>{$("x-view").textContent=PSINGLE?"👁 Vista: pantalla única":"👁 Vista: binocular"};viewTxt();$("x-view").onclick=()=>{PSINGLE=!PSINGLE;try{localStorage.setItem("clima360_pview",PSINGLE?"1":"0")}catch(e){}viewTxt();layoutMsg();liveUI()};
 $("b-start").onclick=async()=>{let tr=null;if(!MODE)return;
 if(MODE==="train"){const u=canonUser($("t-user").value);if(!u){await modal("<p>Escribe el nombre de un usuario (nuevo o ya existente) para empezar el entrenamiento.</p>",[["Aceptar",1,"pri"]]);return}
 const dn=trainDone(u,SCENES[ST.sc].name),rep=dn.has(TL);tr={user:u,lv:TL,plan:TR[TL],ph:-1,rep}}
+if(!linked())await linkDialog("No conectar ahora");
 if(matchMedia("(pointer:coarse)").matches&&!gyroOn)gyroToggle();await initAudio();sess={s:0,max:ST.lvT,m5:0,m10:0,tr,paused:false,rec:false };saved=false;$("tim").textContent="0:00";
 $("x-tr").hidden=!tr;$("x-sumw").hidden=!tr;$("x-sc").hidden=$("x-slw").hidden=$("x-h1").hidden=!!tr;$("x-lv").hidden=$("x-h2").hidden=false;$("x-h2").textContent=tr?"Nivel de exposición (manual)":"Nivel";$("h-calm").textContent="☀ Calma";
 if(tr)trPhase();enterHud();syncUI()};
