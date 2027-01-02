@@ -2460,11 +2460,11 @@ const P=()=>({rain:ST.ov.rain??base("rain"),wind:ST.ov.wind??base("wind"),bolt:S
 /* ====== Renderer ====== */
 const MOB=/Android|iPhone|iPad|iPod|Mobi/i.test(navigator.userAgent)||(navigator.maxTouchPoints>1&&Math.min(screen.width,screen.height)<900);
 const renderer=new T.WebGLRenderer({antialias:!MOB,powerPreference:"high-performance"});
-renderer.domElement.addEventListener("webglcontextlost",e=>{e.preventDefault();window.__showErr&&__showErr("WebGL perdido (falta de memoria gráfica)")});const QS=[1,.8,.65,.5];let QL=MOB?1:0;try{const sv=localStorage.getItem("clima360_ql"+(MOB?"m":"d"));if(sv!=null)QL=Math.min(3,Math.max(0,+sv||0))}catch(e){}
-function setQL(l,save){QL=l;renderer.setPixelRatio((MOB?1:Math.min(devicePixelRatio,2))*QS[l]);renderer.setSize(innerWidth,innerHeight);if(save)try{localStorage.setItem("clima360_ql"+(MOB?"m":"d"),l)}catch(e){}}
+renderer.domElement.addEventListener("webglcontextlost",e=>{e.preventDefault();window.__showErr&&__showErr("WebGL perdido (falta de memoria gráfica)")});const QS=[1,.8,.65,.5];let QL=MOB?1:0;try{localStorage.removeItem("clima360_qld");localStorage.removeItem("clima360_qlm")}catch(e){}
+function setQL(l){QL=l;renderer.setPixelRatio((MOB?1:Math.min(devicePixelRatio,2))*QS[l]);renderer.setSize(innerWidth,innerHeight)}
 setQL(QL);
-let fN=0,fT=0,lowC=0,okC=0,qHold=1;function qAuto(raw){if(raw>.25){fN=0;fT=0;return}fN++;fT+=raw;if(fT<1)return;const fps=fN/fT;fN=0;fT=0;if(qHold>0){qHold--;return}
-if(fps<50){okC=0;if(++lowC>=2&&QL<3){lowC=0;setQL(QL+1,true);qHold=2}}else{lowC=0}}
+let fN=0,fT=0,lowC=0,okC=0,qHold=1,upC=0,upBlk=0;const QL0=MOB?1:0;function qAuto(raw){if(raw>.25){fN=0;fT=0;return}fN++;fT+=raw;if(fT<1)return;const fps=fN/fT;fN=0;fT=0;if(qHold>0){qHold--;return}
+if(fps<50){okC=0;upC=0;if(++lowC>=2&&QL<3){lowC=0;setQL(QL+1);qHold=2;if(QL>QL0)upBlk=Math.max(upBlk,0)}}else{lowC=0;if(fps>=57&&QL>0){if(upBlk>0)upBlk--;else if(++upC>=25){upC=0;setQL(QL-1);qHold=2;upBlk=60}}else upC=0}}
 renderer.xr.enabled=true;
 document.body.prepend(renderer.domElement);
 const scene=new T.Scene(),camera=new T.PerspectiveCamera(70,innerWidth/innerHeight,.1,700),rig=new T.Group();rig.position.y=1.6;rig.add(camera);scene.add(rig);
@@ -2799,11 +2799,11 @@ peer.on("open",()=>fin(PCODE));
 peer.on("error",e=>{if(e.type==="unavailable-id"){try{peer.destroy()}catch(x){}tryId()}else{if(!done)PCODE=null;fin(null)}});
 peer.on("connection",c=>{conns.push(c);c.on("open",()=>{updLink();try{c.send(snapshot())}catch(x){}});c.on("data",onmsg);const rm=()=>{conns=conns.filter(x=>x!==c);updLink()};c.on("close",rm);c.on("error",rm)});
 peer.on("disconnected",()=>{try{peer.reconnect()}catch(x){}})};tryId()})}
-async function linkDialog(btn){const pr0=hostStart();const pr=modal('<h2>Conectar móvil</h2><div id="lk-body" class="small">Preparando el enlace…</div>',[[typeof btn==="string"?btn:"Cerrar",null]]);const code=await pr0;const b=$("lk-body");if(!b){await pr;return}
+async function linkDialog(btn){const pr0=hostStart();const pr=modal('<h2>Conectar móvil</h2><div id="lk-body" class="small">Preparando el enlace…</div>',(typeof btn==="string"?[["▶ Empezar","go","pri"]]:[["Cerrar",null]]));const code=await pr0;const b=$("lk-body");if(!b){await pr;return}
 if(!code){b.innerHTML="No se pudo contactar con el servicio de emparejamiento. Revisa la conexión a internet e inténtalo de nuevo.";await pr;return}
 const web=/^https?:/.test(location.protocol),url=location.href.split("#")[0]+"#u="+code;let qr="";
 if(web){try{const q=qrcode(0,"M");q.addData(url);q.make();qr='<div style="background:#fff;padding:6px;display:inline-block;border-radius:8px;margin:8px 0">'+q.createSvgTag({cellSize:4,margin:1,scalable:true}).replace("<svg",'<svg style="width:170px;height:170px"')+'</div>'}catch(e){}}
-b.innerHTML=`<p>En el móvil abre la app, pulsa <b>Usuario</b> e introduce este código:</p><div style="font-size:40px;font-weight:700;letter-spacing:.18em;margin:6px 0">${code}</div>${qr?"<p>O escanea este QR:</p>"+qr:"<p>(Abre la app desde su enlace en internet para que salga el QR.)</p>"}<p id="lk-st" style="font-weight:600"></p>`;updLink();await pr}
+b.innerHTML=`${qr?"<p>Escanea este QR con el móvil:</p>"+qr:"<p>(Abre la app desde su enlace en internet para que salga el QR.)</p>"}<p id="lk-st" style="font-weight:600"></p>`;updLink();await pr}
 $("b-link").onclick=()=>linkDialog();
 let uConn=null,uTry=0;
 function userSt(t){const e=$("uw-st");if(e)e.textContent=t}
